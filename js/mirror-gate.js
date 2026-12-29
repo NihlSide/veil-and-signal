@@ -64,6 +64,23 @@ function drawProceduralSigil(ctx, w, h, opacity, expansion) {
   ctx.restore();
 }
 
+// Per-pixel dimming. Safari keeps CanvasRenderingContext2D.filter behind a flag,
+// so the dark-mirror look is computed directly on the frame pixels.
+function dimFrame(src, dst) {
+  const a = src.data;
+  const b = dst.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const r = a[i], g = a[i + 1], bl = a[i + 2];
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    const base = y * 0.92;
+    b[i] = ((base + r * 0.08) * 0.58 - 128) * 1.22 + 128;
+    b[i + 1] = ((base + g * 0.08) * 0.58 - 128) * 1.22 + 128;
+    b[i + 2] = ((base + bl * 0.08) * 0.58 - 128) * 1.22 + 128;
+    b[i + 3] = 255;
+  }
+  return dst;
+}
+
 export class MirrorGateController {
   constructor({ store, getSharedMeta, onSessionsChanged }) {
     this.store = store;
@@ -569,9 +586,12 @@ export class MirrorGateController {
     ctx.fillRect(0, 0, dw, dh);
 
     if (frameEntry) {
-      this.ghostCtx.putImageData(frameEntry.imageData, 0, 0);
+      const src = frameEntry.imageData;
+      if (!this.dimBuf || this.dimBuf.width !== src.width || this.dimBuf.height !== src.height) {
+        this.dimBuf = this.ghostCtx.createImageData(src.width, src.height);
+      }
+      this.ghostCtx.putImageData(dimFrame(src, this.dimBuf), 0, 0);
       ctx.save();
-      ctx.filter = "grayscale(92%) brightness(58%) contrast(122%)";
       ctx.drawImage(this.ghostCanvas, 0, 0, dw, dh);
       ctx.restore();
 
@@ -581,7 +601,6 @@ export class MirrorGateController {
         const offsetY = Math.max(-22, Math.min(22, this.smoothDy * 3.2));
         ctx.save();
         ctx.globalAlpha = 0.24;
-        ctx.filter = "grayscale(100%) brightness(78%) contrast(140%)";
         ctx.drawImage(this.ghostCanvas, offsetX, offsetY, dw, dh);
         ctx.restore();
       }
