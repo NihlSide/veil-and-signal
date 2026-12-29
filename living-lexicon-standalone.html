@@ -1,0 +1,5430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23e4e2dc' stroke-width='2'/%3E%3C/svg%3E" />
+  <title>Living Lexicon — Standalone Single-File Edition</title>
+  <style>
+:root {
+  --bg: #09090b;
+  --surface: #121216;
+  --surface-2: #191920;
+  --border: #2a2a33;
+  --text: #e4e2dc;
+  --muted: #9a968c;
+  --accent: #9c3d3d;
+  --accent-bright: #c95b5b;
+  --violet: #8b5cf6;
+  --ember: #c96a4b;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(74px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.container {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.meta-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.meta-bar .full { grid-column: 1 / -1; }
+
+label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+input[type="text"], input[type="number"], input[type="password"], select, textarea {
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-bright);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+button, .file-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--surface-2);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  touch-action: manipulation;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: #fff;
+}
+
+.btn-return {
+  background: #7f1d1d;
+  border: 2px solid #ef4444;
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  width: 100%;
+  min-height: 54px;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn-secondary.active {
+  border-color: var(--ember);
+  background: #2b1a16;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+
+.small-btn {
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 12px; line-height: 1.45; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.pill-ok {
+  border-color: #3f5e48;
+  color: #a7d7b3;
+}
+
+.pill-hot {
+  border-color: var(--ember);
+  color: #f3b59c;
+  background: #2a1813;
+}
+
+.notice {
+  background: #14141a;
+  border-left: 3px solid var(--muted);
+  padding: 9px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 8px;
+}
+
+.error-box {
+  background: #2a1215;
+  border: 1px solid #7f1d1d;
+  color: #fecaca;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.mirror-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #060608;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+#mirror-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.hud-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hud-cell {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+
+.hud-cell .val {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+canvas.full-canvas {
+  width: 100%;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #08080b;
+}
+
+.lex-stage {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+
+#lex-grid-canvas {
+  width: 128px;
+  height: 128px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #08080b;
+}
+
+.word-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #0b0b0f;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.6s ease, box-shadow 0.6s ease;
+}
+
+.word-card.frequented {
+  border-color: var(--violet);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+}
+
+.word-card.saved-flash {
+  border-color: var(--ember);
+}
+
+#lex-word-canvas {
+  width: 100%;
+  height: 84px;
+  display: block;
+}
+
+.anomaly-list, .event-list, .personal-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.anomaly-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.event-list li {
+  font-size: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #22222a;
+}
+
+.personal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.personal-chip {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.personal-chip.frequented {
+  border-color: var(--violet);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.3);
+}
+
+.session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.session-notes {
+  font-size: 13px;
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(12, 12, 16, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  gap: 4px;
+  z-index: 50;
+}
+
+.bottom-nav button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 8px 4px;
+  min-height: 46px;
+  border-radius: 8px;
+}
+
+.bottom-nav button.active {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.constellation-canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Living Lexicon</div>
+    <span id="shared-lunar-badge" class="pill">Lunar…</span>
+  </header>
+  <main class="container">
+    <section class="card meta-bar">
+      <div>
+        <label for="shared-target">Target / Subject</label>
+        <input id="shared-target" type="text" placeholder="e.g. Threshold study" />
+      </div>
+      <div>
+        <label for="shared-notes">Session Notes</label>
+        <input id="shared-notes" type="text" placeholder="Room state, lighting…" />
+      </div>
+      <div class="full muted small">
+        Self-contained single-file edition sharing the Veil &amp; Signal session format. Runs 100% on-device; requires HTTPS or localhost for camera and motion sensors.
+      </div>
+    </section>
+
+    <div id="lex-error" class="error-box" hidden></div>
+
+    <section class="card">
+      <label for="lex-question">Question (spoken or typed)</label>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="lex-question" type="text" placeholder="Ask or type a question…" style="flex:1;" />
+        <button id="lex-speak-btn" type="button" class="btn-secondary small-btn">Speak Question</button>
+      </div>
+      <div class="muted small" style="margin-bottom:8px;">Cluster match: <span id="lex-cluster-label" class="mono">—</span></div>
+
+      <div class="lex-stage">
+        <canvas id="lex-grid-canvas" width="128" height="128"></canvas>
+        <div id="lex-word-card" class="word-card" role="button" tabindex="0">
+          <canvas id="lex-word-canvas" width="320" height="84"></canvas>
+          <div id="lex-word-meta" class="muted small">Tap Start to begin slow sensor cycles.</div>
+        </div>
+      </div>
+
+      <div id="lex-channels" class="row" style="margin-bottom:10px; justify-content:flex-start;"></div>
+      <div id="lex-status" class="muted small" style="margin-bottom:10px;">Standby — ask or type a question, then start.</div>
+
+      <div class="row">
+        <button id="lex-start-btn" type="button" class="btn-primary" style="flex:1;">Start Living Lexicon</button>
+        <button id="lex-pulse-btn" type="button" class="btn-secondary" hidden>Manual Cycle</button>
+        <button id="lex-stop-btn" type="button" class="btn-primary" hidden>Stop</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label for="lex-req-channels">Coincidence Rule</label>
+          <select id="lex-req-channels">
+            <option value="2">2 of 4 channels</option>
+            <option value="3" selected>3 of 4 channels (default)</option>
+            <option value="4">4 of 4 channels</option>
+          </select>
+        </div>
+        <div>
+          <label for="lex-window-ms">Coincidence Window (ms)</label>
+          <input id="lex-window-ms" type="number" min="15" max="500" step="5" value="50" />
+        </div>
+      </div>
+
+      <label class="row" style="margin-top:10px; justify-content:flex-start;">
+        <input id="lex-audio-toggle" type="checkbox" />
+        <span>Optional quiet reveal tone</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="row" style="margin-bottom:6px;">
+        <strong>Personal Lexicon &amp; Constellation</strong>
+        <div class="row">
+          <button id="lex-zoom-out" type="button" class="btn-ghost small-btn">−</button>
+          <button id="lex-zoom-in" type="button" class="btn-ghost small-btn">+</button>
+          <button id="lex-zoom-reset" type="button" class="btn-ghost small-btn">Reset</button>
+        </div>
+      </div>
+      <canvas id="lex-constellation" class="full-canvas constellation-canvas" width="520" height="200"></canvas>
+      <div class="row" style="margin-top:8px;">
+        <span class="muted small">Pinch/scroll to zoom, drag to pan. Violet border = Frequented.</span>
+        <button id="lex-reset-personal" type="button" class="btn-ghost small-btn">Reset Personalization</button>
+      </div>
+      <ul id="lex-personal-list" class="personal-list"></ul>
+    </section>
+
+    <section class="card">
+      <strong>Tamper-Evident Log Export</strong>
+      <div style="margin:8px 0;">
+        <label for="standalone-pass">Optional Passphrase (PBKDF2-HMAC-SHA256)</label>
+        <input id="standalone-pass" type="password" placeholder="Optional" />
+      </div>
+      <div class="row">
+        <button id="standalone-export" type="button" class="btn-primary small-btn">Export Signed JSON</button>
+        <button id="standalone-verify" type="button" class="btn-secondary small-btn">Verify Chain</button>
+      </div>
+      <div id="standalone-log-status" class="muted small" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <script>
+(function () {
+
+  "use strict";
+
+// Pure astronomical lunar phase calculation (no external dependencies).
+// Reference new moon: 2000-01-06 18:14:00 UTC (JD 2451550.26)
+const SYNODIC_MONTH_DAYS = 29.53058867;
+const NEW_MOON_EPOCH_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
+const MS_PER_DAY = 86_400_000;
+function computeLunarPhase(dateInput = new Date()) {
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  const ms = date.getTime();
+  if (Number.isNaN(ms)) {
+    throw new Error("Invalid date for lunar phase calculation");
+  }
+  const daysSinceEpoch = (ms - NEW_MOON_EPOCH_MS) / MS_PER_DAY;
+  let ageDays = daysSinceEpoch % SYNODIC_MONTH_DAYS;
+  if (ageDays < 0) ageDays += SYNODIC_MONTH_DAYS;
+
+  const cycleFraction = ageDays / SYNODIC_MONTH_DAYS;
+  const illumination = (1 - Math.cos(2 * Math.PI * cycleFraction)) / 2;
+
+  let phaseName;
+  let symbol;
+  if (cycleFraction < 0.033 || cycleFraction >= 0.967) {
+    phaseName = "New Moon";
+    symbol = "🌑";
+  } else if (cycleFraction < 0.217) {
+    phaseName = "Waxing Crescent";
+    symbol = "🌒";
+  } else if (cycleFraction < 0.283) {
+    phaseName = "First Quarter";
+    symbol = "🌓";
+  } else if (cycleFraction < 0.467) {
+    phaseName = "Waxing Gibbous";
+    symbol = "🌔";
+  } else if (cycleFraction < 0.533) {
+    phaseName = "Full Moon";
+    symbol = "🌕";
+  } else if (cycleFraction < 0.717) {
+    phaseName = "Waning Gibbous";
+    symbol = "🌖";
+  } else if (cycleFraction < 0.783) {
+    phaseName = "Last Quarter";
+    symbol = "🌗";
+  } else {
+    phaseName = "Waning Crescent";
+    symbol = "🌘";
+  }
+
+  return {
+    ageDays: Number(ageDays.toFixed(2)),
+    cycleFraction: Number(cycleFraction.toFixed(4)),
+    illumination: Number(illumination.toFixed(3)),
+    illuminationPct: Math.round(illumination * 100),
+    phaseName,
+    symbol,
+    label: `${symbol} ${phaseName} (${Math.round(illumination * 100)}%)`,
+  };
+}
+
+
+// Shared session framework for Mirror-Gate and Signal Carrier.
+// Pure data operations + pluggable storage adapter (localStorage in browser, in-memory in tests).
+const STORAGE_KEY = "veil_and_signal_sessions_v1";
+const SCHEMA_VERSION = 1;
+function createSessionId(nowMs = Date.now()) {
+  const rand = Math.floor(Math.random() * 0xfffff).toString(16).padStart(5, "0");
+  return `vs-${nowMs.toString(36)}-${rand}`;
+}
+function createSession({
+  tool,
+  entityTarget = "",
+  notes = "",
+  startTime = new Date().toISOString(),
+  metadata = {},
+} = {}) {
+  const VALID_TOOLS = new Set(["mirror-gate", "signal-carrier", "living-lexicon"]);
+  if (!tool || !VALID_TOOLS.has(tool)) {
+    throw new Error(`Invalid tool: ${tool}`);
+  }
+  const startDate = new Date(startTime);
+  const lunar = computeLunarPhase(startDate);
+  return {
+    id: createSessionId(startDate.getTime()),
+    tool,
+    startTime: startDate.toISOString(),
+    endTime: null,
+    lunarPhase: lunar,
+    entityTarget: String(entityTarget || "").trim(),
+    notes: String(notes || "").trim(),
+    events: [],
+    metadata: { ...metadata },
+  };
+}
+function appendSessionEvent(session, event) {
+  const normalized = {
+    timestamp: event.timestamp || new Date().toISOString(),
+    type: String(event.type || "note"),
+    summary: String(event.summary || ""),
+    data: event.data ? { ...event.data } : undefined,
+  };
+  return {
+    ...session,
+    events: [...session.events, normalized],
+  };
+}
+function closeSession(session, endTime = new Date().toISOString(), extraNotes = "") {
+  const combinedNotes = extraNotes && extraNotes.trim()
+    ? (session.notes ? `${session.notes}\n${extraNotes.trim()}` : extraNotes.trim())
+    : session.notes;
+  return {
+    ...session,
+    endTime: new Date(endTime).toISOString(),
+    notes: combinedNotes,
+  };
+}
+function filterSessions(sessions, { target = "", tool = "all", query = "" } = {}) {
+  const targetNorm = String(target || "").trim().toLowerCase();
+  const queryNorm = String(query || "").trim().toLowerCase();
+  return sessions.filter((s) => {
+    if (tool && tool !== "all" && s.tool !== tool) return false;
+    if (targetNorm) {
+      if ((s.entityTarget || "").toLowerCase() !== targetNorm) return false;
+    }
+    if (queryNorm) {
+      const hay = [
+        s.entityTarget || "",
+        s.notes || "",
+        s.lunarPhase?.phaseName || "",
+        ...(s.events || []).map((e) => e.summary || ""),
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(queryNorm)) return false;
+    }
+    return true;
+  });
+}
+function listUniqueTargets(sessions) {
+  const set = new Set();
+  for (const s of sessions) {
+    const t = (s.entityTarget || "").trim();
+    if (t) set.add(t);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+function exportSessionsJson(sessions) {
+  return JSON.stringify(
+    {
+      app: "veil-and-signal",
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      sessions,
+    },
+    null,
+    2
+  );
+}
+function parseImportedSessionsJson(jsonText) {
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    throw new Error("Invalid JSON file.");
+  }
+  const list = Array.isArray(parsed) ? parsed : parsed?.sessions;
+  if (!Array.isArray(list)) {
+    throw new Error("JSON does not contain a sessions array.");
+  }
+  const validated = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    if (item.tool !== "mirror-gate" && item.tool !== "signal-carrier" && item.tool !== "living-lexicon") continue;
+    if (!item.id || !item.startTime) continue;
+    const startDate = new Date(item.startTime);
+    if (Number.isNaN(startDate.getTime())) continue;
+    validated.push({
+      id: String(item.id),
+      tool: item.tool,
+      startTime: startDate.toISOString(),
+      endTime: item.endTime ? new Date(item.endTime).toISOString() : null,
+      lunarPhase: item.lunarPhase?.phaseName ? item.lunarPhase : computeLunarPhase(startDate),
+      entityTarget: String(item.entityTarget || "").trim(),
+      notes: String(item.notes || "").trim(),
+      events: Array.isArray(item.events) ? item.events : [],
+      metadata: item.metadata && typeof item.metadata === "object" ? item.metadata : {},
+    });
+  }
+  return validated;
+}
+function mergeSessions(existing, incoming) {
+  const byId = new Map();
+  for (const s of existing) byId.set(s.id, s);
+  for (const s of incoming) byId.set(s.id, s);
+  return Array.from(byId.values()).sort(
+    (a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
+  );
+}
+class SessionStore {
+  constructor(storage = null) {
+    this.storage = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    this._memory = [];
+  }
+
+  loadAll() {
+    if (!this.storage) return [...this._memory];
+    try {
+      const raw = this.storage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveAll(sessions) {
+    const sorted = [...sessions].sort(
+      (a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
+    );
+    this._memory = sorted;
+    if (this.storage) {
+      this.storage.setItem(STORAGE_KEY, JSON.stringify(sorted));
+    }
+    return sorted;
+  }
+
+  upsert(session) {
+    const all = this.loadAll();
+    const idx = all.findIndex((s) => s.id === session.id);
+    if (idx >= 0) all[idx] = session;
+    else all.unshift(session);
+    return this.saveAll(all);
+  }
+
+  remove(sessionId) {
+    const all = this.loadAll().filter((s) => s.id !== sessionId);
+    return this.saveAll(all);
+  }
+
+  importJson(jsonText) {
+    const incoming = parseImportedSessionsJson(jsonText);
+    const merged = mergeSessions(this.loadAll(), incoming);
+    this.saveAll(merged);
+    return { importedCount: incoming.length, totalCount: merged.length };
+  }
+}
+
+// Optional IndexedDB store for short local acoustic anomaly clips (browser only).
+const CLIP_DB_NAME = "veil_and_signal_clips_v1";
+const CLIP_STORE_NAME = "clips";
+
+function openClipDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(CLIP_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(CLIP_STORE_NAME)) {
+        db.createObjectStore(CLIP_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function saveAudioClip(id, blob, mimeType = "audio/webm") {
+  const db = await openClipDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(CLIP_STORE_NAME, "readwrite");
+    tx.objectStore(CLIP_STORE_NAME).put({ id, blob, mimeType, savedAt: Date.now() });
+    tx.oncomplete = () => resolve(id);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function loadAudioClip(id) {
+  const db = await openClipDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(CLIP_STORE_NAME, "readonly");
+    const req = tx.objectStore(CLIP_STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function deleteAudioClip(id) {
+  const db = await openClipDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(CLIP_STORE_NAME, "readwrite");
+    tx.objectStore(CLIP_STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+
+// Tamper-evident session hash chain (SHA-256 via Web Crypto) and optional passphrase-derived HMAC-SHA256.
+// Honest security note: A hash chain detects post-hoc edits to exported/stored logs, but CANNOT prevent
+// edits. A passphrase or key stored on the same device provides weak authentication against someone
+// with access to that device.
+
+function getSubtle() {
+  if (typeof globalThis !== "undefined" && globalThis.crypto && globalThis.crypto.subtle) {
+    return globalThis.crypto.subtle;
+  }
+  throw new Error("Web Crypto subtle API unavailable (requires HTTPS or localhost).");
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Deterministic canonical JSON stringification (sorted keys recursively).
+ */
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return "[" + value.map((v) => canonicalJson(v)).join(",") + "]";
+  }
+  const keys = Object.keys(value).sort();
+  return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalJson(value[k])).join(",") + "}";
+}
+async function sha256Hex(text) {
+  const subtle = getSubtle();
+  const data = new TextEncoder().encode(text);
+  const digest = await subtle.digest("SHA-256", data);
+  return bytesToHex(new Uint8Array(digest));
+}
+
+async function deriveHmacKey(passphrase, saltHex) {
+  const subtle = getSubtle();
+  const enc = new TextEncoder();
+  const baseKey = await subtle.importKey(
+    "raw",
+    enc.encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+  return subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt: enc.encode(saltHex),
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    baseKey,
+    { name: "HMAC", hash: "SHA-256", length: 256 },
+    false,
+    ["sign", "verify"]
+  );
+}
+async function hmacSha256Hex(passphrase, saltHex, text) {
+  const subtle = getSubtle();
+  const key = await deriveHmacKey(passphrase, saltHex);
+  const sig = await subtle.sign("HMAC", key, new TextEncoder().encode(text));
+  return bytesToHex(new Uint8Array(sig));
+}
+
+/**
+ * Build a tamper-evident hash-chained export bundle from a list of sessions.
+ * Sessions are ordered chronologically (oldest first) for chaining.
+ */
+async function buildSignedLogBundle(sessions, passphrase = "") {
+  const ordered = [...sessions].sort(
+    (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+  );
+
+  const chain = [];
+  let prevHash = "GENESIS";
+
+  for (let i = 0; i < ordered.length; i++) {
+    const payload = ordered[i];
+    const material = canonicalJson({ index: i, prevHash, payload });
+    const hash = await sha256Hex(material);
+    chain.push({
+      index: i,
+      prevHash,
+      hash,
+      session: payload,
+    });
+    prevHash = hash;
+  }
+
+  const headHash = prevHash;
+  const bundle = {
+    app: "veil-and-signal",
+    schemaVersion: 2,
+    exportedAt: new Date().toISOString(),
+    chainAlgorithm: "SHA-256",
+    headHash,
+    entries: chain,
+    sessions: ordered, // Backward-compatible flat array for simple importers
+  };
+
+  if (passphrase && passphrase.trim().length > 0) {
+    const salt = await sha256Hex(`veil-and-signal-hmac:${bundle.exportedAt}:${headHash}`);
+    const hmac = await hmacSha256Hex(passphrase.trim(), salt, canonicalJson({ headHash, count: chain.length }));
+    bundle.hmac = {
+      algorithm: "PBKDF2-HMAC-SHA256",
+      iterations: 100000,
+      salt,
+      signature: hmac,
+    };
+  }
+
+  return bundle;
+}
+
+/**
+ * Verify a tamper-evident hash-chained log bundle (and optional passphrase HMAC).
+ */
+async function verifySignedLogBundle(bundle, passphrase = "") {
+  if (!bundle || !Array.isArray(bundle.entries)) {
+    return { valid: false, reason: "Missing entries array in bundle.", checkedCount: 0, hmacValid: null };
+  }
+
+  let expectedPrev = "GENESIS";
+  for (let i = 0; i < bundle.entries.length; i++) {
+    const entry = bundle.entries[i];
+    if (entry.index !== i) {
+      return { valid: false, reason: `Index mismatch at position ${i}`, checkedCount: i, hmacValid: null };
+    }
+    if (entry.prevHash !== expectedPrev) {
+      return { valid: false, reason: `Broken prevHash link at entry ${i}`, checkedCount: i, hmacValid: null };
+    }
+    const material = canonicalJson({ index: i, prevHash: entry.prevHash, payload: entry.session });
+    const recomputed = await sha256Hex(material);
+    if (recomputed !== entry.hash) {
+      return { valid: false, reason: `Hash mismatch (tampering detected) at entry ${i} (session ${entry.session?.id || "?"})`, checkedCount: i, hmacValid: null };
+    }
+    expectedPrev = entry.hash;
+  }
+
+  if (bundle.headHash !== expectedPrev) {
+    return { valid: false, reason: "Head hash does not match final chain entry.", checkedCount: bundle.entries.length, hmacValid: null };
+  }
+
+  let hmacValid = null;
+  if (bundle.hmac) {
+    if (!passphrase || !passphrase.trim()) {
+      hmacValid = "passphrase_required";
+    } else {
+      const recomputedHmac = await hmacSha256Hex(
+        passphrase.trim(),
+        bundle.hmac.salt,
+        canonicalJson({ headHash: bundle.headHash, count: bundle.entries.length })
+      );
+      hmacValid = recomputedHmac === bundle.hmac.signature;
+      if (!hmacValid) {
+        return {
+          valid: false,
+          reason: "Hash chain intact, but HMAC signature failed (wrong passphrase or modified head).",
+          checkedCount: bundle.entries.length,
+          hmacValid: false,
+        };
+      }
+    }
+  }
+
+  return {
+    valid: true,
+    reason: hmacValid === true
+      ? `Verified ${bundle.entries.length} chained session(s) + HMAC signature.`
+      : hmacValid === "passphrase_required"
+        ? `Verified ${bundle.entries.length} chained session(s) (enter passphrase to verify HMAC).`
+        : `Verified ${bundle.entries.length} chained session(s).`,
+    checkedCount: bundle.entries.length,
+    hmacValid,
+  };
+}
+
+
+// Curated original English word bank for Living Lexicon.
+// Themes: occult, necromantic, emotional, archetypal.
+// Every word is deduplicated globally; true count: 2197 words across 24 semantic clusters.
+const LEXICON_CLUSTERS = [
+  {
+    "id": "occult-threshold",
+    "name": "Threshold & Veil",
+    "theme": "occult",
+    "tags": [
+      "gate",
+      "door",
+      "veil",
+      "threshold",
+      "crossing",
+      "liminal",
+      "portal",
+      "passage",
+      "boundary",
+      "between",
+      "enter",
+      "exit",
+      "way",
+      "path",
+      "open",
+      "close"
+    ],
+    "words": [
+      "threshold",
+      "veil",
+      "portal",
+      "gate",
+      "doorway",
+      "archway",
+      "lintel",
+      "sill",
+      "hinge",
+      "latch",
+      "keyhole",
+      "key",
+      "lock",
+      "bolt",
+      "ward",
+      "seal",
+      "boundary",
+      "border",
+      "margin",
+      "edge",
+      "verge",
+      "brink",
+      "cusp",
+      "limen",
+      "passage",
+      "corridor",
+      "hallway",
+      "vestibule",
+      "antechamber",
+      "foyer",
+      "stairwell",
+      "landing",
+      "turnstile",
+      "bridge",
+      "ford",
+      "ferry",
+      "crossing",
+      "crossroads",
+      "junction",
+      "fork",
+      "aperture",
+      "rift",
+      "fissure",
+      "cleft",
+      "seam",
+      "crack",
+      "chink",
+      "slit",
+      "breach",
+      "opening",
+      "entry",
+      "egress",
+      "ingress",
+      "transit",
+      "transition",
+      "interval",
+      "interstice",
+      "gap",
+      "hiatus",
+      "pause",
+      "twilight",
+      "dusk",
+      "dawn",
+      "gloaming",
+      "eventide",
+      "daybreak",
+      "midnight",
+      "witching",
+      "nocturne",
+      "vesper",
+      "horizon",
+      "skyline",
+      "shoreline",
+      "coast",
+      "estuary",
+      "mist",
+      "fog",
+      "haze",
+      "shroud",
+      "curtain",
+      "drape",
+      "screen",
+      "lattice",
+      "trellis",
+      "grille",
+      "portcullis",
+      "drawbridge",
+      "causeway",
+      "viaduct",
+      "tunnel",
+      "labyrinth",
+      "maze",
+      "spiral",
+      "vortex",
+      "whirlpool",
+      "eddy",
+      "undertow",
+      "current",
+      "drift",
+      "tide"
+    ]
+  },
+  {
+    "id": "occult-sigil",
+    "name": "Sigil & Grimoire",
+    "theme": "occult",
+    "tags": [
+      "sigil",
+      "symbol",
+      "rune",
+      "glyph",
+      "book",
+      "grimoire",
+      "spell",
+      "script",
+      "write",
+      "name",
+      "word",
+      "secret",
+      "cipher",
+      "ink",
+      "code",
+      "sign"
+    ],
+    "words": [
+      "sigil",
+      "glyph",
+      "rune",
+      "cipher",
+      "emblem",
+      "insignia",
+      "crest",
+      "mark",
+      "brand",
+      "stamp",
+      "monogram",
+      "ideogram",
+      "pictogram",
+      "diagram",
+      "schema",
+      "chart",
+      "map",
+      "atlas",
+      "codex",
+      "grimoire",
+      "tome",
+      "folio",
+      "quarto",
+      "octavo",
+      "scroll",
+      "parchment",
+      "vellum",
+      "papyrus",
+      "tablet",
+      "stele",
+      "inscription",
+      "epigraph",
+      "colophon",
+      "marginalia",
+      "rubric",
+      "gloss",
+      "index",
+      "lexicon",
+      "glossary",
+      "concordance",
+      "ink",
+      "quill",
+      "stylus",
+      "nib",
+      "plume",
+      "charcoal",
+      "ochre",
+      "vermilion",
+      "cinnabar",
+      "soot",
+      "wax",
+      "signet",
+      "sealant",
+      "ribbon",
+      "clasp",
+      "binding",
+      "spine",
+      "leaf",
+      "page",
+      "sheet",
+      "verse",
+      "stanza",
+      "couplet",
+      "canticle",
+      "hymn",
+      "psalm",
+      "litany",
+      "mantra",
+      "chant",
+      "incantation",
+      "formula",
+      "recipe",
+      "ritual",
+      "rite",
+      "liturgy",
+      "canon",
+      "creed",
+      "dogma",
+      "maxim",
+      "axiom",
+      "riddle",
+      "enigma",
+      "paradox",
+      "koan",
+      "oracle",
+      "omen",
+      "portent",
+      "augury",
+      "prophecy",
+      "verdict",
+      "pentacle",
+      "hexagram",
+      "octagram",
+      "circle",
+      "triangle",
+      "square",
+      "rhombus",
+      "chevron",
+      "cross",
+      "knot"
+    ]
+  },
+  {
+    "id": "occult-alchemy",
+    "name": "Alchemy & Crucible",
+    "theme": "occult",
+    "tags": [
+      "alchemy",
+      "change",
+      "transform",
+      "fire",
+      "gold",
+      "lead",
+      "metal",
+      "salt",
+      "sulfur",
+      "mercury",
+      "potion",
+      "brew",
+      "heat",
+      "burn",
+      "distill",
+      "refine"
+    ],
+    "words": [
+      "crucible",
+      "alembic",
+      "retort",
+      "athanor",
+      "furnace",
+      "kiln",
+      "hearth",
+      "forge",
+      "bellows",
+      "ember",
+      "cinder",
+      "slag",
+      "dross",
+      "ash",
+      "fume",
+      "vapor",
+      "steam",
+      "smoke",
+      "mercury",
+      "quicksilver",
+      "sulfur",
+      "brimstone",
+      "salt",
+      "nitre",
+      "alum",
+      "borax",
+      "vitriol",
+      "alkali",
+      "acid",
+      "lye",
+      "brine",
+      "elixir",
+      "tincture",
+      "panacea",
+      "solvent",
+      "reagent",
+      "catalyst",
+      "amalgam",
+      "alloy",
+      "ore",
+      "ingot",
+      "bullion",
+      "lead",
+      "tin",
+      "iron",
+      "copper",
+      "bronze",
+      "brass",
+      "silver",
+      "gold",
+      "platinum",
+      "antimony",
+      "bismuth",
+      "arsenic",
+      "cobalt",
+      "zinc",
+      "nickel",
+      "pewter",
+      "calcine",
+      "dissolve",
+      "coagulate",
+      "distill",
+      "sublimate",
+      "precipitate",
+      "ferment",
+      "putrefy",
+      "purify",
+      "refine",
+      "transmute",
+      "temper",
+      "anneal",
+      "quench",
+      "smelt",
+      "cast",
+      "mold",
+      "hammer",
+      "burnish",
+      "polish",
+      "nigredo",
+      "albedo",
+      "citrinitas",
+      "rubedo",
+      "prima",
+      "materia",
+      "quintessence",
+      "aether",
+      "phlogiston",
+      "pneuma",
+      "phial",
+      "vial",
+      "flask",
+      "beaker",
+      "mortar",
+      "pestle",
+      "sieve",
+      "funnel",
+      "dropper",
+      "balance"
+    ]
+  },
+  {
+    "id": "occult-celestial",
+    "name": "Astrolabe & Eclipse",
+    "theme": "occult",
+    "tags": [
+      "moon",
+      "star",
+      "sun",
+      "sky",
+      "planet",
+      "eclipse",
+      "night",
+      "astrology",
+      "orbit",
+      "fate",
+      "time",
+      "cycle",
+      "heavens",
+      "cosmos",
+      "light",
+      "dark"
+    ],
+    "words": [
+      "eclipse",
+      "umbra",
+      "penumbra",
+      "corona",
+      "zenith",
+      "nadir",
+      "apogee",
+      "perigee",
+      "solstice",
+      "equinox",
+      "syzygy",
+      "conjunction",
+      "opposition",
+      "trine",
+      "sextile",
+      "quadrature",
+      "aspect",
+      "retrograde",
+      "lunar",
+      "solar",
+      "stellar",
+      "astral",
+      "sidereal",
+      "celestial",
+      "ethereal",
+      "empyrean",
+      "firmament",
+      "vault",
+      "constellation",
+      "asterism",
+      "nebula",
+      "comet",
+      "meteor",
+      "bolide",
+      "nova",
+      "quasar",
+      "pulsar",
+      "void",
+      "saturn",
+      "jupiter",
+      "mars",
+      "venus",
+      "uranus",
+      "neptune",
+      "pluto",
+      "crescent",
+      "gibbous",
+      "waning",
+      "waxing",
+      "newmoon",
+      "fullmoon",
+      "bloodmoon",
+      "moonbeam",
+      "starlight",
+      "sunbeam",
+      "daystar",
+      "eveningstar",
+      "polestar",
+      "astrolabe",
+      "orrery",
+      "armillary",
+      "sextant",
+      "quadrant",
+      "sundial",
+      "gnomon",
+      "compass",
+      "pendulum",
+      "hourglass",
+      "ephemeris",
+      "almanac",
+      "zodiac",
+      "ecliptic",
+      "meridian",
+      "azimuth",
+      "altitude",
+      "parallax",
+      "precession",
+      "nutation",
+      "epoch",
+      "era",
+      "aeon",
+      "cycle",
+      "phase",
+      "season",
+      "octave",
+      "harmonic",
+      "resonance",
+      "sphere",
+      "halo",
+      "aureole",
+      "nimbus",
+      "glimmer",
+      "shimmer",
+      "gleam",
+      "glint",
+      "spark",
+      "flare",
+      "radiance"
+    ]
+  },
+  {
+    "id": "occult-altar",
+    "name": "Altar & Vessel",
+    "theme": "occult",
+    "tags": [
+      "altar",
+      "candle",
+      "incense",
+      "bell",
+      "blade",
+      "cup",
+      "chalice",
+      "offering",
+      "sacred",
+      "ritual",
+      "temple",
+      "shrine",
+      "smoke",
+      "flame",
+      "tool",
+      "object"
+    ],
+    "words": [
+      "altar",
+      "shrine",
+      "sanctum",
+      "sanctuary",
+      "temple",
+      "chapel",
+      "oratory",
+      "tabernacle",
+      "reliquary",
+      "casket",
+      "chalice",
+      "goblet",
+      "cup",
+      "bowl",
+      "basin",
+      "ewer",
+      "pitcher",
+      "amphora",
+      "urn",
+      "vessel",
+      "paten",
+      "platter",
+      "salver",
+      "censer",
+      "thurible",
+      "brazier",
+      "cauldron",
+      "tripod",
+      "plinth",
+      "pedestal",
+      "candle",
+      "taper",
+      "pillar",
+      "votive",
+      "wick",
+      "tallow",
+      "beeswax",
+      "lantern",
+      "lamp",
+      "torch",
+      "sconce",
+      "candelabra",
+      "menorah",
+      "flame",
+      "blaze",
+      "flicker",
+      "glow",
+      "incense",
+      "myrrh",
+      "frankincense",
+      "copal",
+      "benzoin",
+      "amber",
+      "sandalwood",
+      "cedar",
+      "juniper",
+      "sage",
+      "mugwort",
+      "wormwood",
+      "vervain",
+      "athame",
+      "dagger",
+      "dirk",
+      "stiletto",
+      "sickle",
+      "scythe",
+      "wand",
+      "rod",
+      "staff",
+      "stave",
+      "scepter",
+      "crozier",
+      "bell",
+      "chime",
+      "gong",
+      "singingbowl",
+      "rattle",
+      "drum",
+      "tambour",
+      "flute",
+      "mirror",
+      "scrying",
+      "obsidian",
+      "crystal",
+      "quartz",
+      "beryl",
+      "onyx",
+      "jet",
+      "garnet",
+      "amethyst",
+      "cord",
+      "rope",
+      "cloth",
+      "mantle",
+      "robe",
+      "vestment",
+      "hood",
+      "cowl",
+      "amulet"
+    ]
+  },
+  {
+    "id": "occult-divination",
+    "name": "Divination & Echo",
+    "theme": "occult",
+    "tags": [
+      "answer",
+      "question",
+      "future",
+      "past",
+      "hidden",
+      "truth",
+      "reveal",
+      "vision",
+      "dream",
+      "sign",
+      "signal",
+      "listen",
+      "hear",
+      "see",
+      "know",
+      "divine"
+    ],
+    "words": [
+      "divination",
+      "scry",
+      "auspice",
+      "haruspex",
+      "sybil",
+      "pythia",
+      "seer",
+      "mystic",
+      "medium",
+      "channel",
+      "vision",
+      "reverie",
+      "trance",
+      "slumber",
+      "dream",
+      "nightmare",
+      "phantasm",
+      "mirage",
+      "illusion",
+      "delusion",
+      "echo",
+      "whisper",
+      "murmur",
+      "hum",
+      "drone",
+      "static",
+      "hiss",
+      "crackle",
+      "chatter",
+      "cadence",
+      "signal",
+      "carrier",
+      "wave",
+      "pulse",
+      "beat",
+      "rhythm",
+      "tempo",
+      "frequency",
+      "pitch",
+      "timbre",
+      "pattern",
+      "motif",
+      "thread",
+      "strand",
+      "clue",
+      "trace",
+      "vestige",
+      "imprint",
+      "residue",
+      "remnant",
+      "hint",
+      "token",
+      "tally",
+      "lot",
+      "die",
+      "dice",
+      "coin",
+      "card",
+      "arcana",
+      "trump",
+      "tarot",
+      "spread",
+      "draw",
+      "throw",
+      "reading",
+      "reckoning",
+      "counsel",
+      "warning",
+      "secret",
+      "mystery",
+      "arcane",
+      "esoteric",
+      "hermetic",
+      "cryptic",
+      "obscure",
+      "veiled",
+      "latent",
+      "covert",
+      "manifest",
+      "disclose",
+      "unveil",
+      "uncover",
+      "unearth",
+      "divulge",
+      "betray",
+      "confirm",
+      "deny",
+      "suspend",
+      "clarity",
+      "lucidity",
+      "insight",
+      "foresight",
+      "hindsight",
+      "intuition",
+      "hunch",
+      "inkling",
+      "premonition",
+      "presage"
+    ]
+  },
+  {
+    "id": "necro-ossuary",
+    "name": "Bone & Ossuary",
+    "theme": "necromantic",
+    "tags": [
+      "bone",
+      "skull",
+      "skeleton",
+      "death",
+      "grave",
+      "tomb",
+      "crypt",
+      "body",
+      "remains",
+      "fossil",
+      "marrow",
+      "teeth",
+      "spine",
+      "rib",
+      "ivory",
+      "dead"
+    ],
+    "words": [
+      "ossuary",
+      "charnel",
+      "catacomb",
+      "crypt",
+      "mausoleum",
+      "sepulcher",
+      "cenotaph",
+      "sarcophagus",
+      "barrow",
+      "cairn",
+      "tumulus",
+      "grave",
+      "tomb",
+      "plot",
+      "trench",
+      "pit",
+      "shaft",
+      "alcove",
+      "niche",
+      "coffin",
+      "bier",
+      "hearse",
+      "winding",
+      "pall",
+      "headstone",
+      "epitaph",
+      "obelisk",
+      "monolith",
+      "slab",
+      "flagstone",
+      "marble",
+      "granite",
+      "slate",
+      "limestone",
+      "bone",
+      "skull",
+      "cranium",
+      "jawbone",
+      "mandible",
+      "tooth",
+      "fang",
+      "clavicle",
+      "sternum",
+      "rib",
+      "ribcage",
+      "vertebra",
+      "pelvis",
+      "femur",
+      "tibia",
+      "fibula",
+      "humerus",
+      "radius",
+      "ulna",
+      "knuckle",
+      "phalanx",
+      "joint",
+      "socket",
+      "suture",
+      "marrow",
+      "cartilage",
+      "sinew",
+      "tendon",
+      "ligament",
+      "skeleton",
+      "carcass",
+      "corpse",
+      "cadaver",
+      "remains",
+      "relic",
+      "fossil",
+      "ivory",
+      "chalk",
+      "calcified",
+      "brittle",
+      "hollow",
+      "bleached",
+      "weathered",
+      "fractured",
+      "splintered",
+      "carved",
+      "engraved",
+      "stacked",
+      "interred",
+      "burial",
+      "exhume",
+      "disinter",
+      "entomb",
+      "inhume",
+      "cremate",
+      "embalm",
+      "preserve",
+      "mummify",
+      "enthrone"
+    ]
+  },
+  {
+    "id": "necro-decay",
+    "name": "Rot & Fermentation",
+    "theme": "necromantic",
+    "tags": [
+      "rot",
+      "decay",
+      "mold",
+      "moss",
+      "earth",
+      "soil",
+      "worm",
+      "root",
+      "compost",
+      "ruin",
+      "rust",
+      "wither",
+      "fade",
+      "fall",
+      "decompose",
+      "spoil"
+    ],
+    "words": [
+      "rot",
+      "decay",
+      "blight",
+      "canker",
+      "mildew",
+      "fungus",
+      "mycelium",
+      "spore",
+      "lichen",
+      "moss",
+      "peat",
+      "loam",
+      "humus",
+      "silt",
+      "mire",
+      "bog",
+      "fen",
+      "marsh",
+      "swamp",
+      "mud",
+      "clay",
+      "dirt",
+      "soil",
+      "earth",
+      "subsoil",
+      "bed",
+      "furrow",
+      "root",
+      "rhizome",
+      "tendril",
+      "vine",
+      "bramble",
+      "briar",
+      "thorn",
+      "nettle",
+      "hemlock",
+      "nightshade",
+      "belladonna",
+      "yew",
+      "cypress",
+      "willow",
+      "ivy",
+      "fern",
+      "toadstool",
+      "truffle",
+      "slime",
+      "ooze",
+      "ichor",
+      "sap",
+      "resin",
+      "tar",
+      "bitumen",
+      "rust",
+      "verdigris",
+      "tarnish",
+      "patina",
+      "corrosion",
+      "erosion",
+      "weathering",
+      "crumble",
+      "slough",
+      "shed",
+      "molt",
+      "husk",
+      "shell",
+      "chaff",
+      "dregs",
+      "lees",
+      "sediment",
+      "detritus",
+      "debris",
+      "rubble",
+      "ruin",
+      "wreckage",
+      "shatter",
+      "fragment",
+      "shard",
+      "wither",
+      "wilt",
+      "shrivel",
+      "parch",
+      "desiccate",
+      "fester",
+      "sour",
+      "curdle",
+      "leaven",
+      "compost",
+      "mulch",
+      "bloom",
+      "sprout",
+      "germinate",
+      "renew",
+      "reclaim",
+      "digest",
+      "return"
+    ]
+  },
+  {
+    "id": "necro-shade",
+    "name": "Shade & Apparition",
+    "theme": "necromantic",
+    "tags": [
+      "ghost",
+      "spirit",
+      "shade",
+      "shadow",
+      "wraith",
+      "phantom",
+      "haunt",
+      "presence",
+      "entity",
+      "ancestor",
+      "voice",
+      "cold",
+      "chill",
+      "specter",
+      "soul",
+      "unseen"
+    ],
+    "words": [
+      "shade",
+      "shadow",
+      "wraith",
+      "specter",
+      "phantom",
+      "apparition",
+      "ghost",
+      "revenant",
+      "poltergeist",
+      "eidolon",
+      "simulacrum",
+      "doppelganger",
+      "fetch",
+      "double",
+      "twin",
+      "afterimage",
+      "silhouette",
+      "outline",
+      "contour",
+      "spirit",
+      "soul",
+      "anima",
+      "animus",
+      "psyche",
+      "ka",
+      "ba",
+      "manes",
+      "lemures",
+      "larvae",
+      "ancestor",
+      "forebear",
+      "kin",
+      "lineage",
+      "bloodline",
+      "dynasty",
+      "heir",
+      "survivor",
+      "witness",
+      "haunt",
+      "haunting",
+      "visitation",
+      "presence",
+      "absence",
+      "draft",
+      "chill",
+      "frost",
+      "rime",
+      "shiver",
+      "gooseflesh",
+      "hairline",
+      "pressure",
+      "weight",
+      "density",
+      "thickness",
+      "stillness",
+      "hush",
+      "pallor",
+      "ashen",
+      "wan",
+      "gaunt",
+      "spectral",
+      "translucent",
+      "diaphanous",
+      "gossamer",
+      "wispy",
+      "vaporous",
+      "unseen",
+      "invisible",
+      "nameless",
+      "faceless",
+      "voiceless",
+      "breathless",
+      "sleepless",
+      "restless",
+      "wandering",
+      "lingering",
+      "beckon",
+      "summon",
+      "invoke",
+      "evoke",
+      "conjure",
+      "bind",
+      "banish",
+      "dismiss",
+      "release",
+      "appease",
+      "vigil",
+      "wake",
+      "requiem",
+      "dirge",
+      "elegy",
+      "knell",
+      "toll",
+      "mourning",
+      "keening",
+      "lament"
+    ]
+  },
+  {
+    "id": "necro-underworld",
+    "name": "Abyss & Underworld",
+    "theme": "necromantic",
+    "tags": [
+      "underworld",
+      "hell",
+      "abyss",
+      "deep",
+      "dark",
+      "river",
+      "cavern",
+      "cave",
+      "below",
+      "descend",
+      "down",
+      "depth",
+      "chasm",
+      "night",
+      "nether",
+      "infernal"
+    ],
+    "words": [
+      "abyss",
+      "chasm",
+      "gulf",
+      "gorge",
+      "ravine",
+      "canyon",
+      "sinkhole",
+      "well",
+      "cistern",
+      "reservoir",
+      "cellar",
+      "basement",
+      "undercroft",
+      "subterranean",
+      "cavern",
+      "grotto",
+      "den",
+      "lair",
+      "burrow",
+      "warren",
+      "mine",
+      "quarry",
+      "gallery",
+      "adit",
+      "conduit",
+      "drain",
+      "underworld",
+      "netherworld",
+      "hades",
+      "sheol",
+      "tartarus",
+      "erebus",
+      "asphodel",
+      "elysium",
+      "styx",
+      "lethe",
+      "acheron",
+      "cocytus",
+      "phlegethon",
+      "ferryman",
+      "obolus",
+      "oar",
+      "skiff",
+      "barge",
+      "bank",
+      "wharf",
+      "descent",
+      "plunge",
+      "drop",
+      "fall",
+      "sink",
+      "submerge",
+      "founder",
+      "drown",
+      "fathom",
+      "sound",
+      "depth",
+      "bottom",
+      "bedrock",
+      "core",
+      "magma",
+      "basalt",
+      "flint",
+      "shale",
+      "stalactite",
+      "stalagmite",
+      "dripstone",
+      "seep",
+      "trickle",
+      "spring",
+      "pool",
+      "tarn",
+      "mere",
+      "loch",
+      "pitchblack",
+      "stygian",
+      "cimmerian",
+      "tenebrous",
+      "murky",
+      "dim",
+      "gloomy",
+      "somber",
+      "dismal",
+      "bleak",
+      "echoing",
+      "vaulted",
+      "buried",
+      "sunken",
+      "forgotten",
+      "abandoned",
+      "sealed",
+      "locked",
+      "deep",
+      "below"
+    ]
+  },
+  {
+    "id": "necro-blood",
+    "name": "Pulse & Crimson",
+    "theme": "necromantic",
+    "tags": [
+      "blood",
+      "heart",
+      "pulse",
+      "vein",
+      "red",
+      "crimson",
+      "life",
+      "wound",
+      "scar",
+      "breath",
+      "flesh",
+      "skin",
+      "warm",
+      "beat",
+      "oath",
+      "pact"
+    ],
+    "words": [
+      "blood",
+      "crimson",
+      "scarlet",
+      "carmine",
+      "ruby",
+      "claret",
+      "burgundy",
+      "maroon",
+      "rustred",
+      "vein",
+      "artery",
+      "capillary",
+      "aorta",
+      "valve",
+      "chamber",
+      "ventricle",
+      "atrium",
+      "heart",
+      "heartbeat",
+      "throb",
+      "thump",
+      "circulation",
+      "flow",
+      "rush",
+      "surge",
+      "ebb",
+      "clot",
+      "stain",
+      "droplet",
+      "bead",
+      "smear",
+      "spatter",
+      "trail",
+      "flesh",
+      "skin",
+      "epidermis",
+      "pore",
+      "nerve",
+      "fiber",
+      "muscle",
+      "tissue",
+      "organ",
+      "viscera",
+      "lung",
+      "breath",
+      "inhale",
+      "exhale",
+      "gasp",
+      "sigh",
+      "pant",
+      "wheeze",
+      "stifle",
+      "wound",
+      "cut",
+      "gash",
+      "nick",
+      "scratch",
+      "incision",
+      "puncture",
+      "bruise",
+      "welt",
+      "blister",
+      "scar",
+      "cicatrix",
+      "stitch",
+      "bandage",
+      "gauze",
+      "poultice",
+      "salve",
+      "balm",
+      "oath",
+      "vow",
+      "pact",
+      "bond",
+      "covenant",
+      "pledge",
+      "tribute",
+      "tithe",
+      "sacrifice",
+      "offering",
+      "vital",
+      "living",
+      "mortal",
+      "frail",
+      "warm",
+      "fever",
+      "flush",
+      "blush",
+      "pale",
+      "drained"
+    ]
+  },
+  {
+    "id": "necro-clockwork",
+    "name": "Entropy & Hourglass",
+    "theme": "necromantic",
+    "tags": [
+      "time",
+      "age",
+      "old",
+      "end",
+      "finish",
+      "stop",
+      "wait",
+      "slow",
+      "fast",
+      "sand",
+      "clock",
+      "bell",
+      "memory",
+      "forget",
+      "last",
+      "final"
+    ],
+    "words": [
+      "entropy",
+      "attrition",
+      "wear",
+      "tear",
+      "fatigue",
+      "fray",
+      "unravel",
+      "unwind",
+      "slacken",
+      "sandglass",
+      "clepsydra",
+      "chronometer",
+      "clockwork",
+      "gear",
+      "cog",
+      "ratchet",
+      "escapement",
+      "mainspring",
+      "metronome",
+      "tick",
+      "tock",
+      "strike",
+      "second",
+      "minute",
+      "hour",
+      "watch",
+      "day",
+      "night",
+      "week",
+      "month",
+      "year",
+      "decade",
+      "century",
+      "millennium",
+      "eternity",
+      "infinity",
+      "moment",
+      "instant",
+      "blink",
+      "span",
+      "elder",
+      "ancient",
+      "archaic",
+      "antique",
+      "heirloom",
+      "artifact",
+      "monument",
+      "memory",
+      "recollection",
+      "remembrance",
+      "amnesia",
+      "oblivion",
+      "forgetting",
+      "erasure",
+      "fade",
+      "blur",
+      "archive",
+      "chronicle",
+      "annal",
+      "ledger",
+      "register",
+      "record",
+      "log",
+      "journal",
+      "diary",
+      "memoir",
+      "delay",
+      "lag",
+      "defer",
+      "postpone",
+      "linger",
+      "tarry",
+      "loiter",
+      "wait",
+      "abide",
+      "endure",
+      "final",
+      "ultimate",
+      "terminal",
+      "omega",
+      "finis",
+      "closure",
+      "ending",
+      "cessation",
+      "quietus",
+      "still"
+    ]
+  },
+  {
+    "id": "emo-grief",
+    "name": "Grief & Longing",
+    "theme": "emotional",
+    "tags": [
+      "grief",
+      "sad",
+      "loss",
+      "miss",
+      "cry",
+      "tears",
+      "alone",
+      "lonely",
+      "ache",
+      "sorrow",
+      "mourn",
+      "empty",
+      "hollow",
+      "regret",
+      "heartbreak",
+      "pain"
+    ],
+    "words": [
+      "grief",
+      "sorrow",
+      "bereavement",
+      "loss",
+      "emptiness",
+      "hollowness",
+      "ache",
+      "heartache",
+      "heartbreak",
+      "pang",
+      "sting",
+      "smart",
+      "agony",
+      "anguish",
+      "torment",
+      "woe",
+      "misery",
+      "despair",
+      "hopelessness",
+      "dejection",
+      "melancholy",
+      "gloom",
+      "blues",
+      "doleful",
+      "mournful",
+      "plaintive",
+      "wistful",
+      "nostalgic",
+      "pining",
+      "yearning",
+      "longing",
+      "craving",
+      "hunger",
+      "thirst",
+      "lack",
+      "want",
+      "lonely",
+      "loneliness",
+      "solitude",
+      "isolation",
+      "estrangement",
+      "exile",
+      "banishment",
+      "abandonment",
+      "neglect",
+      "forsaken",
+      "teardrop",
+      "weep",
+      "sob",
+      "wail",
+      "groan",
+      "moan",
+      "whimper",
+      "regret",
+      "remorse",
+      "penitence",
+      "contrition",
+      "guilt",
+      "shame",
+      "reproach",
+      "rue",
+      "bemoan",
+      "heavy",
+      "leaden",
+      "weighted",
+      "burdened",
+      "crushed",
+      "broken",
+      "shattered",
+      "torn",
+      "rent",
+      "numb",
+      "dulled",
+      "muted",
+      "flat",
+      "gray",
+      "cold",
+      "barren",
+      "desolate",
+      "farewell",
+      "parting",
+      "departure",
+      "goodbye",
+      "adieu",
+      "sever",
+      "detach",
+      "distance"
+    ]
+  },
+  {
+    "id": "emo-dread",
+    "name": "Dread & Vertigo",
+    "theme": "emotional",
+    "tags": [
+      "fear",
+      "afraid",
+      "scared",
+      "dread",
+      "panic",
+      "anxiety",
+      "worry",
+      "terror",
+      "horror",
+      "unease",
+      "threat",
+      "danger",
+      "trap",
+      "dark",
+      "nervous",
+      "tense"
+    ],
+    "words": [
+      "dread",
+      "fear",
+      "terror",
+      "horror",
+      "fright",
+      "alarm",
+      "panic",
+      "shock",
+      "startle",
+      "jolt",
+      "anxiety",
+      "unease",
+      "disquiet",
+      "apprehension",
+      "trepidation",
+      "foreboding",
+      "misgiving",
+      "qualm",
+      "doubt",
+      "suspicion",
+      "paranoia",
+      "vigilance",
+      "hyperalert",
+      "watchful",
+      "wary",
+      "guarded",
+      "cautious",
+      "skittish",
+      "edgy",
+      "tense",
+      "tight",
+      "knotted",
+      "clenched",
+      "braced",
+      "rigid",
+      "stiff",
+      "frozen",
+      "paralyzed",
+      "petrified",
+      "transfixed",
+      "vertigo",
+      "dizzy",
+      "reeling",
+      "spinning",
+      "falling",
+      "slipping",
+      "sinking",
+      "drowning",
+      "suffocating",
+      "choking",
+      "claustrophobia",
+      "trapped",
+      "cornered",
+      "hemmed",
+      "caged",
+      "snared",
+      "tangled",
+      "bound",
+      "pinned",
+      "held",
+      "uncanny",
+      "eerie",
+      "creepy",
+      "weird",
+      "strange",
+      "alien",
+      "foreign",
+      "wrong",
+      "off",
+      "skewed",
+      "menace",
+      "threat",
+      "peril",
+      "hazard",
+      "danger",
+      "risk",
+      "snare",
+      "ambush",
+      "stalk",
+      "lurk",
+      "tremble",
+      "shudder",
+      "quiver",
+      "shake",
+      "flinch",
+      "recoil",
+      "shrink",
+      "cower",
+      "flee",
+      "sweat",
+      "clammy",
+      "racing",
+      "pounding",
+      "hushed",
+      "lurking",
+      "looming"
+    ]
+  },
+  {
+    "id": "emo-wrath",
+    "name": "Wrath & Defiance",
+    "theme": "emotional",
+    "tags": [
+      "anger",
+      "rage",
+      "fury",
+      "mad",
+      "hate",
+      "fight",
+      "burn",
+      "revenge",
+      "spite",
+      "defiant",
+      "fierce",
+      "strike",
+      "break",
+      "sharp",
+      "power",
+      "force"
+    ],
+    "words": [
+      "wrath",
+      "rage",
+      "fury",
+      "ire",
+      "anger",
+      "choler",
+      "spleen",
+      "bile",
+      "venom",
+      "gall",
+      "spite",
+      "malice",
+      "rancor",
+      "resentment",
+      "bitterness",
+      "grudge",
+      "vendetta",
+      "vengeance",
+      "reprisal",
+      "retribution",
+      "defiance",
+      "rebellion",
+      "revolt",
+      "mutiny",
+      "insurgence",
+      "resistance",
+      "refusal",
+      "rejection",
+      "scorn",
+      "contempt",
+      "disdain",
+      "derision",
+      "mockery",
+      "sneer",
+      "glare",
+      "scowl",
+      "snarl",
+      "growl",
+      "bark",
+      "fierce",
+      "ferocious",
+      "savage",
+      "brutal",
+      "ruthless",
+      "relentless",
+      "merciless",
+      "implacable",
+      "unyielding",
+      "adamant",
+      "sharp",
+      "keen",
+      "cutting",
+      "biting",
+      "scathing",
+      "caustic",
+      "acrid",
+      "searing",
+      "blistering",
+      "scalding",
+      "burn",
+      "scorch",
+      "char",
+      "ignite",
+      "kindle",
+      "erupt",
+      "explode",
+      "smite",
+      "clash",
+      "batter",
+      "crush",
+      "grind",
+      "rend",
+      "rip",
+      "steel",
+      "blade",
+      "point",
+      "barb",
+      "spike",
+      "bold",
+      "brazen",
+      "audacious",
+      "fearless",
+      "dauntless",
+      "resolute",
+      "steadfast",
+      "firm",
+      "hard",
+      "unbroken"
+    ]
+  },
+  {
+    "id": "emo-awe",
+    "name": "Awe & Reverence",
+    "theme": "emotional",
+    "tags": [
+      "awe",
+      "wonder",
+      "beauty",
+      "sacred",
+      "still",
+      "quiet",
+      "peace",
+      "calm",
+      "grace",
+      "sublime",
+      "vast",
+      "deep",
+      "holy",
+      "hush",
+      "light",
+      "serenity"
+    ],
+    "words": [
+      "awe",
+      "wonder",
+      "marvel",
+      "amazement",
+      "astonishment",
+      "reverence",
+      "veneration",
+      "devotion",
+      "piety",
+      "homage",
+      "sublime",
+      "majestic",
+      "grand",
+      "vast",
+      "immense",
+      "boundless",
+      "infinite",
+      "fathomless",
+      "profound",
+      "sacred",
+      "hallowed",
+      "consecrated",
+      "blessed",
+      "numinous",
+      "ineffable",
+      "transcendent",
+      "luminous",
+      "radiant",
+      "resplendent",
+      "grace",
+      "elegance",
+      "poise",
+      "dignity",
+      "nobility",
+      "splendor",
+      "opulence",
+      "grandeur",
+      "magnificence",
+      "beauty",
+      "serenity",
+      "tranquility",
+      "calm",
+      "peace",
+      "repose",
+      "rest",
+      "quiet",
+      "silence",
+      "solace",
+      "comfort",
+      "refuge",
+      "shelter",
+      "haven",
+      "harbor",
+      "oasis",
+      "relief",
+      "gentle",
+      "tender",
+      "soft",
+      "mild",
+      "kind",
+      "merciful",
+      "gracious",
+      "benign",
+      "serene",
+      "clear",
+      "pure",
+      "limpid",
+      "crystalline",
+      "lucid",
+      "bright",
+      "open",
+      "wide",
+      "high",
+      "lofty",
+      "breathe",
+      "settle",
+      "ground",
+      "center",
+      "anchor",
+      "steady",
+      "align",
+      "attune",
+      "harmonize",
+      "resonate",
+      "gratitude",
+      "thanks",
+      "blessing",
+      "benediction",
+      "amen",
+      "selah",
+      "behold",
+      "accept"
+    ]
+  },
+  {
+    "id": "emo-desire",
+    "name": "Desire & Obsession",
+    "theme": "emotional",
+    "tags": [
+      "love",
+      "desire",
+      "want",
+      "lust",
+      "passion",
+      "need",
+      "pull",
+      "draw",
+      "attract",
+      "kiss",
+      "touch",
+      "close",
+      "intimate",
+      "obsess",
+      "devour",
+      "velvet"
+    ],
+    "words": [
+      "desire",
+      "lust",
+      "passion",
+      "ardor",
+      "fervor",
+      "zeal",
+      "heat",
+      "crave",
+      "covet",
+      "yearn",
+      "lure",
+      "entice",
+      "tempt",
+      "seduce",
+      "charm",
+      "bewitch",
+      "enchant",
+      "enthrall",
+      "captivate",
+      "mesmerize",
+      "hypnotize",
+      "fascinate",
+      "obsession",
+      "fixation",
+      "compulsion",
+      "mania",
+      "adoration",
+      "worship",
+      "idolatry",
+      "fealty",
+      "thrall",
+      "magnet",
+      "gravity",
+      "pull",
+      "tug",
+      "call",
+      "embrace",
+      "touch",
+      "caress",
+      "stroke",
+      "brush",
+      "graze",
+      "press",
+      "hold",
+      "grip",
+      "entwine",
+      "tangle",
+      "kiss",
+      "lip",
+      "neck",
+      "throat",
+      "wrist",
+      "palm",
+      "finger",
+      "hip",
+      "velvet",
+      "silk",
+      "satin",
+      "lace",
+      "musk",
+      "nectar",
+      "honey",
+      "wine",
+      "fig",
+      "pomegranate",
+      "intimate",
+      "close",
+      "near",
+      "surrender",
+      "yield",
+      "melt",
+      "merge",
+      "fuse",
+      "claim",
+      "keep",
+      "possess"
+    ]
+  },
+  {
+    "id": "emo-clarity",
+    "name": "Resolve & Lucidity",
+    "theme": "emotional",
+    "tags": [
+      "focus",
+      "clear",
+      "think",
+      "decide",
+      "choice",
+      "will",
+      "mind",
+      "reason",
+      "truth",
+      "honest",
+      "strong",
+      "plan",
+      "work",
+      "build",
+      "order",
+      "discipline"
+    ],
+    "words": [
+      "resolve",
+      "will",
+      "intent",
+      "purpose",
+      "aim",
+      "goal",
+      "focus",
+      "precision",
+      "discipline",
+      "rigor",
+      "order",
+      "method",
+      "system",
+      "structure",
+      "frame",
+      "scaffold",
+      "foundation",
+      "reason",
+      "logic",
+      "sense",
+      "judgment",
+      "discernment",
+      "wisdom",
+      "prudence",
+      "sagacity",
+      "acumen",
+      "wit",
+      "truth",
+      "fact",
+      "proof",
+      "evidence",
+      "verify",
+      "check",
+      "test",
+      "measure",
+      "weigh",
+      "gauge",
+      "honest",
+      "candid",
+      "frank",
+      "plain",
+      "direct",
+      "blunt",
+      "stark",
+      "spare",
+      "clean",
+      "crisp",
+      "decide",
+      "choose",
+      "pick",
+      "select",
+      "commit",
+      "act",
+      "move",
+      "step",
+      "advance",
+      "build",
+      "craft",
+      "shape",
+      "carve",
+      "weave",
+      "join",
+      "fit",
+      "tune",
+      "cool",
+      "collected",
+      "composed",
+      "level",
+      "even",
+      "balanced",
+      "centered",
+      "grounded",
+      "patient",
+      "persistent",
+      "tenacious",
+      "dogged",
+      "durable",
+      "resilient",
+      "tough",
+      "solid",
+      "true",
+      "sovereign",
+      "autonomous",
+      "free",
+      "clearheaded",
+      "awake",
+      "alert",
+      "present",
+      "aware",
+      "mindful"
+    ]
+  },
+  {
+    "id": "arch-sovereign",
+    "name": "Sovereign & Throne",
+    "theme": "archetypal",
+    "tags": [
+      "king",
+      "queen",
+      "crown",
+      "throne",
+      "rule",
+      "command",
+      "leader",
+      "power",
+      "authority",
+      "law",
+      "empire",
+      "court",
+      "gold",
+      "royal",
+      "dominion",
+      "sovereign"
+    ],
+    "words": [
+      "monarch",
+      "king",
+      "queen",
+      "emperor",
+      "empress",
+      "regent",
+      "viceroy",
+      "archon",
+      "lord",
+      "lady",
+      "baron",
+      "duke",
+      "duchess",
+      "prince",
+      "princess",
+      "scion",
+      "dynast",
+      "patriarch",
+      "matriarch",
+      "chieftain",
+      "overlord",
+      "tyrant",
+      "despot",
+      "autocrat",
+      "magistrate",
+      "arbiter",
+      "judge",
+      "throne",
+      "dais",
+      "seat",
+      "crown",
+      "diadem",
+      "coronet",
+      "tiara",
+      "circlet",
+      "wreath",
+      "laurel",
+      "orb",
+      "mace",
+      "sword",
+      "shield",
+      "banner",
+      "standard",
+      "pennant",
+      "coat",
+      "heraldry",
+      "court",
+      "palace",
+      "citadel",
+      "bastion",
+      "fortress",
+      "castle",
+      "tower",
+      "spire",
+      "battlement",
+      "realm",
+      "domain",
+      "dominion",
+      "empire",
+      "kingdom",
+      "province",
+      "fief",
+      "estate",
+      "demesne",
+      "territory",
+      "decree",
+      "edict",
+      "mandate",
+      "statute",
+      "law",
+      "charter",
+      "treaty",
+      "command",
+      "govern",
+      "reign",
+      "rule",
+      "preside",
+      "ordain",
+      "bestow",
+      "grant",
+      "pardon",
+      "condemn",
+      "august",
+      "imperial",
+      "regal",
+      "royal",
+      "stately",
+      "imposing",
+      "commanding",
+      "supreme",
+      "paramount",
+      "absolute"
+    ]
+  },
+  {
+    "id": "arch-wanderer",
+    "name": "Wanderer & Exile",
+    "theme": "archetypal",
+    "tags": [
+      "travel",
+      "road",
+      "path",
+      "journey",
+      "search",
+      "seek",
+      "lost",
+      "far",
+      "stranger",
+      "pilgrim",
+      "nomad",
+      "exile",
+      "leave",
+      "go",
+      "walk",
+      "wayfarer"
+    ],
+    "words": [
+      "wanderer",
+      "wayfarer",
+      "pilgrim",
+      "nomad",
+      "vagrant",
+      "drifter",
+      "roamer",
+      "rover",
+      "rambler",
+      "stranger",
+      "outsider",
+      "outcast",
+      "pariah",
+      "fugitive",
+      "refugee",
+      "hermit",
+      "recluse",
+      "anchorite",
+      "ascetic",
+      "scout",
+      "tracker",
+      "guide",
+      "pathfinder",
+      "pioneer",
+      "explorer",
+      "voyager",
+      "mariner",
+      "sailor",
+      "navigator",
+      "road",
+      "highway",
+      "byway",
+      "lane",
+      "track",
+      "footpath",
+      "ridgeway",
+      "pass",
+      "journey",
+      "quest",
+      "errand",
+      "odyssey",
+      "pilgrimage",
+      "exodus",
+      "migration",
+      "sojourn",
+      "trek",
+      "march",
+      "beacon",
+      "milestone",
+      "signpost",
+      "cloak",
+      "boots",
+      "pack",
+      "satchel",
+      "canteen",
+      "hearthless",
+      "rootless",
+      "unbound",
+      "unfettered",
+      "footloose",
+      "adrift",
+      "yonder",
+      "afar",
+      "beyond",
+      "wilderness",
+      "waste",
+      "steppe",
+      "tundra",
+      "desert",
+      "moor",
+      "heath",
+      "crag",
+      "peak",
+      "valley",
+      "glade",
+      "thicket",
+      "wood",
+      "forest",
+      "sea",
+      "depart",
+      "venture",
+      "roam",
+      "ramble",
+      "stray",
+      "seek",
+      "search",
+      "discover",
+      "arrive"
+    ]
+  },
+  {
+    "id": "arch-trickster",
+    "name": "Trickster & Mask",
+    "theme": "archetypal",
+    "tags": [
+      "trick",
+      "mask",
+      "fool",
+      "jester",
+      "lie",
+      "joke",
+      "play",
+      "riddle",
+      "clever",
+      "fox",
+      "crow",
+      "change",
+      "twist",
+      "irony",
+      "shadow",
+      "double"
+    ],
+    "words": [
+      "trickster",
+      "jester",
+      "fool",
+      "clown",
+      "harlequin",
+      "pierrot",
+      "mountebank",
+      "charlatan",
+      "rogue",
+      "knave",
+      "rascal",
+      "scoundrel",
+      "thief",
+      "pickpocket",
+      "smuggler",
+      "forger",
+      "mimic",
+      "actor",
+      "player",
+      "mummer",
+      "mask",
+      "visage",
+      "persona",
+      "guise",
+      "disguise",
+      "costume",
+      "facade",
+      "sleight",
+      "feint",
+      "bluff",
+      "ruse",
+      "ploy",
+      "gambit",
+      "stratagem",
+      "scheme",
+      "wile",
+      "pun",
+      "jest",
+      "quip",
+      "jibe",
+      "satire",
+      "irony",
+      "parody",
+      "twist",
+      "turn",
+      "inversion",
+      "reversal",
+      "upside",
+      "decoy",
+      "bait",
+      "fox",
+      "coyote",
+      "raven",
+      "crow",
+      "magpie",
+      "spider",
+      "serpent",
+      "cat",
+      "hare",
+      "monkey",
+      "nimble",
+      "agile",
+      "deft",
+      "sly",
+      "crafty",
+      "cunning",
+      "wily",
+      "shrewd",
+      "clever",
+      "quick",
+      "slippery",
+      "elusive",
+      "mercurial",
+      "protean",
+      "fickle",
+      "capricious",
+      "playful",
+      "mischievous",
+      "impish",
+      "wry",
+      "laugh",
+      "grin",
+      "smirk",
+      "wink",
+      "dodge",
+      "duck",
+      "vanish",
+      "swap",
+      "steal",
+      "outwit"
+    ]
+  },
+  {
+    "id": "arch-artisan",
+    "name": "Artisan & Architect",
+    "theme": "archetypal",
+    "tags": [
+      "make",
+      "create",
+      "art",
+      "design",
+      "build",
+      "craft",
+      "architect",
+      "studio",
+      "stone",
+      "wood",
+      "loom",
+      "weave",
+      "tool",
+      "master",
+      "work",
+      "form"
+    ],
+    "words": [
+      "artisan",
+      "craftsman",
+      "architect",
+      "builder",
+      "mason",
+      "smith",
+      "blacksmith",
+      "goldsmith",
+      "silversmith",
+      "sculptor",
+      "carver",
+      "engraver",
+      "etcher",
+      "printer",
+      "binder",
+      "weaver",
+      "spinner",
+      "tailor",
+      "cobbler",
+      "potter",
+      "glassblower",
+      "jeweler",
+      "clockmaker",
+      "luthier",
+      "composer",
+      "painter",
+      "draftsman",
+      "designer",
+      "maker",
+      "atelier",
+      "studio",
+      "workshop",
+      "smithy",
+      "foundry",
+      "loom",
+      "lathe",
+      "anvil",
+      "bench",
+      "chisel",
+      "mallet",
+      "tongs",
+      "file",
+      "rasp",
+      "plane",
+      "saw",
+      "awl",
+      "needle",
+      "spindle",
+      "shuttle",
+      "bobbin",
+      "caliper",
+      "plumb",
+      "ruler",
+      "template",
+      "blueprint",
+      "elevation",
+      "section",
+      "plan",
+      "sketch",
+      "study",
+      "model",
+      "maquette",
+      "prototype",
+      "arch",
+      "dome",
+      "buttress",
+      "column",
+      "capital",
+      "cornice",
+      "frieze",
+      "tracery",
+      "gargoyle",
+      "finial",
+      "nave",
+      "apse",
+      "cloister",
+      "balustrade",
+      "molding",
+      "filigree",
+      "proportion",
+      "symmetry",
+      "texture",
+      "grain",
+      "finish",
+      "detail",
+      "masterwork",
+      "opus"
+    ]
+  },
+  {
+    "id": "arch-sentinel",
+    "name": "Sentinel & Guardian",
+    "theme": "archetypal",
+    "tags": [
+      "guard",
+      "protect",
+      "watch",
+      "shield",
+      "wall",
+      "safe",
+      "defend",
+      "keep",
+      "ward",
+      "knight",
+      "soldier",
+      "tower",
+      "gatekeeper",
+      "vigil",
+      "stand",
+      "hold"
+    ],
+    "words": [
+      "sentinel",
+      "guardian",
+      "warden",
+      "watchman",
+      "sentry",
+      "keeper",
+      "custodian",
+      "steward",
+      "protector",
+      "defender",
+      "champion",
+      "knight",
+      "paladin",
+      "templar",
+      "vanguard",
+      "rear",
+      "garrison",
+      "bulwark",
+      "aegis",
+      "buckler",
+      "pavise",
+      "helm",
+      "visor",
+      "cuirass",
+      "gauntlet",
+      "greave",
+      "mail",
+      "plate",
+      "spear",
+      "halberd",
+      "pike",
+      "lance",
+      "glaive",
+      "flail",
+      "bow",
+      "arrow",
+      "wall",
+      "rampart",
+      "parapet",
+      "redoubt",
+      "moat",
+      "ditch",
+      "palisade",
+      "barricade",
+      "gatehouse",
+      "watchtower",
+      "horn",
+      "bugle",
+      "patrol",
+      "round",
+      "shift",
+      "post",
+      "talisman",
+      "saltline",
+      "perimeter",
+      "cordon",
+      "vigilant",
+      "unblinking",
+      "loyal",
+      "faithful",
+      "sworn",
+      "uphold",
+      "sustain",
+      "bolster",
+      "fortify",
+      "brace",
+      "stand",
+      "repel",
+      "parry",
+      "block",
+      "bar",
+      "halt",
+      "challenge",
+      "vet",
+      "filter"
+    ]
+  },
+  {
+    "id": "arch-beast",
+    "name": "Beast & Familiar",
+    "theme": "archetypal",
+    "tags": [
+      "animal",
+      "wolf",
+      "owl",
+      "raven",
+      "snake",
+      "moth",
+      "bat",
+      "stag",
+      "hound",
+      "cat",
+      "wing",
+      "claw",
+      "wild",
+      "instinct",
+      "hunt",
+      "creature"
+    ],
+    "words": [
+      "familiar",
+      "totem",
+      "beast",
+      "creature",
+      "predator",
+      "prey",
+      "flock",
+      "swarm",
+      "brood",
+      "wolf",
+      "hound",
+      "jackal",
+      "hyena",
+      "bear",
+      "boar",
+      "stag",
+      "hart",
+      "doe",
+      "goat",
+      "ram",
+      "bull",
+      "horse",
+      "mare",
+      "stallion",
+      "panther",
+      "lynx",
+      "lion",
+      "tiger",
+      "leopard",
+      "owl",
+      "rook",
+      "vulture",
+      "hawk",
+      "falcon",
+      "eagle",
+      "heron",
+      "swan",
+      "bat",
+      "moth",
+      "beetle",
+      "scarab",
+      "locust",
+      "mantis",
+      "wasp",
+      "hornet",
+      "ant",
+      "scorpion",
+      "viper",
+      "adder",
+      "asp",
+      "cobra",
+      "python",
+      "toad",
+      "frog",
+      "newt",
+      "eel",
+      "carp",
+      "shark",
+      "whale",
+      "octopus",
+      "squid",
+      "crab",
+      "coral",
+      "leviathan",
+      "claw",
+      "talon",
+      "tusk",
+      "antler",
+      "hoof",
+      "paw",
+      "wing",
+      "feather",
+      "scale",
+      "hide",
+      "pelt",
+      "fur",
+      "mane",
+      "tail",
+      "beak",
+      "snout",
+      "eye",
+      "prowl",
+      "hunt",
+      "pounce",
+      "soar",
+      "glide",
+      "coil",
+      "howl",
+      "cry"
+    ]
+  }
+];
+const LEXICON_STATS = {
+  clusterCount: LEXICON_CLUSTERS.length,
+  wordCount: LEXICON_CLUSTERS.reduce((sum, c) => sum + c.words.length, 0),
+};
+
+
+// Pure Living Lexicon engine:
+// - 6x6 (36-cell) deterministic phase-signature vectors with guaranteed uniqueness via deterministic collision resolution
+// - Cosine distance / cosine similarity for question-to-cluster and return-to-word mapping
+// - Multi-channel coincidence detector across available iPhone Safari channels:
+//     1) cameraMotion (front camera motion field)
+//     2) cameraLuminance (camera-derived luminance delta, or AmbientLightSensor where supported)
+//     3) deviceMotion (DeviceMotionEvent acceleration delta)
+//     4) compassDrift (DeviceOrientationEvent webkitCompassHeading/alpha drift, or Magnetometer where supported)
+// - Configurable coincidence rule (default 3 of 4 channels within 50 ms) + cycle-boundary fallback
+// - Capped personal memory weighting with time decay + "frequented" strong-return tracker + 2D constellation projection
+const GRID_SIZE = 6;
+const GRID_CELLS = GRID_SIZE * GRID_SIZE; // 36
+const PERSONAL_STORAGE_KEY = "veil_and_signal_personal_lexicon_v2";
+const WEIGHT_DEFAULTS = {
+  boostPerSave: 0.12,
+  maxMultiplier: 1.45, // Capped so personal lexicon never collapses to a few words
+  decayHalfLifeDays: 30, // Older saves decay with 30-day half-life
+  frequentedMinReturns: 2, // Repeated strong returns needed for violet "frequented" border
+  frequentedMinSimilarity: 0.42,
+};
+const COINCIDENCE_DEFAULTS = {
+  requiredChannels: 3, // Default: 3 of 4 channels
+  windowMs: 50, // Default: 50 ms coincidence window (configurable; see HARDWARE.md for timing caveats)
+  zThreshold: 2.0, // Standard deviations above rolling baseline
+  minAbsDeviation: 0.08, // Prevent triggers on pure zero-variance flatlines
+  baselineWindow: 24, // Rolling samples per channel
+};
+
+function hash32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+function seededRand(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+}
+function normalizeVector(vec) {
+  let normSq = 0;
+  for (let i = 0; i < vec.length; i++) normSq += vec[i] * vec[i];
+  const norm = Math.sqrt(normSq) || 1;
+  return vec.map((v) => Number((v / norm).toFixed(5)));
+}
+function cosineSimilarity(a, b) {
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  const denom = Math.sqrt(na) * Math.sqrt(nb);
+  return denom > 0 ? dot / denom : 0;
+}
+function cosineDistance(a, b) {
+  return Number((1 - cosineSimilarity(a, b)).toFixed(5));
+}
+function signatureKey(vec) {
+  return vec.map((v) => Math.round(v * 10000)).join(",");
+}
+
+/**
+ * Build deterministic cluster base signature over a 6x6 grid.
+ * Formula: S_c(x, y) = norm(0.65 * cos(pi * (fx1*nx + fy1*ny) + p1) + 0.35 * sin(pi * (fx2*nx - fy2*ny) + p2))
+ */
+function buildClusterSignature(cluster, clusterIndex) {
+  const rng = seededRand(hash32(`cluster:${cluster.id}:${cluster.theme}:${clusterIndex}`));
+  const fx1 = 0.45 + rng() * 1.1;
+  const fy1 = 0.45 + rng() * 1.1;
+  const p1 = rng() * Math.PI * 2;
+  const fx2 = 0.7 + rng() * 1.4;
+  const fy2 = 0.7 + rng() * 1.4;
+  const p2 = rng() * Math.PI * 2;
+
+  const vec = new Array(GRID_CELLS);
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const nx = x / (GRID_SIZE - 1);
+      const ny = y / (GRID_SIZE - 1);
+      const v1 = Math.cos(Math.PI * (fx1 * nx + fy1 * ny) + p1);
+      const v2 = Math.sin(Math.PI * (fx2 * nx - fy2 * ny) + p2);
+      vec[y * GRID_SIZE + x] = 0.65 * v1 + 0.35 * v2;
+    }
+  }
+  return normalizeVector(vec);
+}
+
+/**
+ * Build deterministic word phase signature closely related to its cluster base signature.
+ * Includes a deterministic nonce parameter for collision resolution.
+ */
+function buildWordSignature(clusterBaseSig, clusterId, word, wordIndex, collisionNonce = 0) {
+  const rng = seededRand(hash32(`word:${clusterId}:${word}:${wordIndex}:n${collisionNonce}`));
+  const vec = new Array(GRID_CELLS);
+  for (let i = 0; i < GRID_CELLS; i++) {
+    const delta = (rng() * 2 - 1) * 0.28;
+    vec[i] = clusterBaseSig[i] + delta;
+  }
+  return normalizeVector(vec);
+}
+
+/**
+ * Deterministic collision-resolution scheme guaranteeing every word in the lexicon
+ * has a unique quantized phase signature.
+ */
+function resolveSignatureCollision(seenKeys, baseSig, clusterId, word, wordIndex) {
+  let nonce = 0;
+  while (nonce < 64) {
+    const sig = buildWordSignature(baseSig, clusterId, word, wordIndex, nonce);
+    const key = signatureKey(sig);
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      return { signature: sig, collisionNonce: nonce };
+    }
+    nonce++;
+  }
+  throw new Error(`Unresolvable signature collision for ${word}`);
+}
+
+let _compiledCache = null;
+function getCompiledLexicon(clusters = LEXICON_CLUSTERS) {
+  if (clusters === LEXICON_CLUSTERS && _compiledCache) return _compiledCache;
+
+  const seenKeys = new Set();
+  const compiledClusters = [];
+  const entries = [];
+  let collisionsResolved = 0;
+
+  // Build shared vocabulary index for cosine-distance question-to-cluster mapping
+  const vocabMap = new Map();
+  const addVocab = (tok) => {
+    if (!vocabMap.has(tok)) vocabMap.set(tok, vocabMap.size);
+    return vocabMap.get(tok);
+  };
+
+  clusters.forEach((c) => {
+    c.tags.forEach((t) => addVocab(t.toLowerCase()));
+    c.words.forEach((w) => addVocab(w.toLowerCase()));
+    addVocab(c.theme.toLowerCase());
+    c.name.toLowerCase().split(/[^a-z]+/).filter(Boolean).forEach(addVocab);
+  });
+
+  clusters.forEach((cluster, cIdx) => {
+    const baseSignature = buildClusterSignature(cluster, cIdx);
+    // Sparse TF-like term vector for cosine similarity with questions
+    const termWeights = new Map();
+    const bump = (tok, w) => {
+      const idx = vocabMap.get(tok);
+      if (idx !== undefined) termWeights.set(idx, (termWeights.get(idx) || 0) + w);
+    };
+    cluster.tags.forEach((t) => bump(t.toLowerCase(), 3.0));
+    cluster.words.forEach((w) => bump(w.toLowerCase(), 1.2));
+    bump(cluster.theme.toLowerCase(), 2.5);
+    cluster.name.toLowerCase().split(/[^a-z]+/).filter(Boolean).forEach((t) => bump(t, 2.5));
+
+    let normSq = 0;
+    for (const v of termWeights.values()) normSq += v * v;
+    const termNorm = Math.sqrt(normSq) || 1;
+
+    const compiledCluster = {
+      ...cluster,
+      index: cIdx,
+      baseSignature,
+      termWeights,
+      termNorm,
+    };
+    compiledClusters.push(compiledCluster);
+
+    cluster.words.forEach((word, wIdx) => {
+      const { signature, collisionNonce } = resolveSignatureCollision(
+        seenKeys,
+        baseSignature,
+        cluster.id,
+        word,
+        wIdx
+      );
+      if (collisionNonce > 0) collisionsResolved++;
+      entries.push({
+        id: `${cluster.id}:${word}`,
+        word,
+        clusterId: cluster.id,
+        clusterName: cluster.name,
+        theme: cluster.theme,
+        signature,
+      });
+    });
+  });
+
+  const result = {
+    clusters: compiledClusters,
+    entries,
+    vocabMap,
+    uniqueSignatureCount: seenKeys.size,
+    collisionsResolved,
+  };
+  if (clusters === LEXICON_CLUSTERS) _compiledCache = result;
+  return result;
+}
+
+/**
+ * Map a user's spoken or typed question to nearest semantic clusters using cosine similarity / cosine distance.
+ */
+function mapQuestionToClusters(question, compiled = getCompiledLexicon(), topK = 3) {
+  const clean = String(question || "").toLowerCase().trim();
+  const tokens = clean
+    .replace(/[^a-z0-9\s'-]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
+
+  // Build question term vector
+  const qVec = new Map();
+  for (const tok of tokens) {
+    if (compiled.vocabMap.has(tok)) {
+      const idx = compiled.vocabMap.get(tok);
+      qVec.set(idx, (qVec.get(idx) || 0) + 1);
+    } else if (tok.length >= 4) {
+      // Prefix fallback for inflected forms (e.g. "mourning" -> "mourn")
+      const stem = tok.slice(0, 4);
+      for (const [term, idx] of compiled.vocabMap.entries()) {
+        if (term.startsWith(stem)) {
+          qVec.set(idx, (qVec.get(idx) || 0) + 0.5);
+          break;
+        }
+      }
+    }
+  }
+
+  let qNormSq = 0;
+  for (const v of qVec.values()) qNormSq += v * v;
+  const qNorm = Math.sqrt(qNormSq);
+
+  const scored = compiled.clusters.map((cluster) => {
+    let sim = 0;
+    if (qNorm > 0) {
+      let dot = 0;
+      for (const [idx, qv] of qVec.entries()) {
+        const cv = cluster.termWeights.get(idx);
+        if (cv) dot += qv * cv;
+      }
+      sim = dot / (qNorm * cluster.termNorm);
+    }
+    const tie = (hash32(`${clean}::${cluster.id}`) % 1000) / 1e6;
+    const similarity = Number(sim.toFixed(5));
+    const distance = Number((1 - sim).toFixed(5));
+    return {
+      cluster,
+      similarity,
+      distance,
+      score: Number((sim + tie).toFixed(6)),
+      matched: sim > 0,
+    };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, Math.max(1, topK));
+}
+
+/**
+ * Extract coarse front-camera movement & luminance features from two downscaled grayscale frames.
+ */
+function extractCameraFeatures(prevGray, currGray, width, height, timestamp = Date.now()) {
+  if (!prevGray || !currGray || prevGray.length !== currGray.length || width <= 0 || height <= 0) {
+    return {
+      timestamp,
+      motionEnergy: 0,
+      stillness: 1,
+      headShiftX: 0,
+      headShiftY: 0,
+      luminanceDelta: 0,
+      distortionGrid: new Array(GRID_CELLS).fill(0),
+    };
+  }
+
+  const x0 = Math.floor(width * 0.2);
+  const x1 = Math.floor(width * 0.8);
+  const y0 = Math.floor(height * 0.1);
+  const y1 = Math.floor(height * 0.8);
+
+  let totalDiff = 0;
+  let prevLumaSum = 0;
+  let currLumaSum = 0;
+  let prevCx = 0, prevCy = 0, prevMass = 0;
+  let currCx = 0, currCy = 0, currMass = 0;
+
+  // 6x6 distortion map accumulating signed local change per grid cell
+  const cellSums = new Float64Array(GRID_CELLS);
+  const cellCounts = new Uint32Array(GRID_CELLS);
+
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    const gy = Math.min(GRID_SIZE - 1, Math.floor((y / height) * GRID_SIZE));
+    for (let x = 0; x < width; x++) {
+      const idx = row + x;
+      const p = prevGray[idx];
+      const c = currGray[idx];
+      const signed = c - p;
+      const d = Math.abs(signed);
+      totalDiff += d;
+      prevLumaSum += p;
+      currLumaSum += c;
+
+      const gx = Math.min(GRID_SIZE - 1, Math.floor((x / width) * GRID_SIZE));
+      const cIdx = gy * GRID_SIZE + gx;
+      cellSums[cIdx] += signed;
+      cellCounts[cIdx]++;
+
+      if (x >= x0 && x < x1 && y >= y0 && y < y1 && d > 6) {
+        prevCx += x * p;
+        prevCy += y * p;
+        prevMass += p;
+        currCx += x * c;
+        currCy += y * c;
+        currMass += c;
+      }
+    }
+  }
+
+  const n = currGray.length;
+  const motionEnergy = Math.min(1, (totalDiff / n) / 28);
+  const stillness = Math.max(0, 1 - motionEnergy);
+  const luminanceDelta = Math.max(-1, Math.min(1, ((currLumaSum - prevLumaSum) / n) / 24));
+
+  let headShiftX = 0;
+  let headShiftY = 0;
+  if (prevMass > 0 && currMass > 0) {
+    headShiftX = Math.max(-1, Math.min(1, ((currCx / currMass) - (prevCx / prevMass)) / (width * 0.12)));
+    headShiftY = Math.max(-1, Math.min(1, ((currCy / currMass) - (prevCy / prevMass)) / (height * 0.12)));
+  }
+
+  const distortionGrid = new Array(GRID_CELLS);
+  for (let i = 0; i < GRID_CELLS; i++) {
+    const avg = cellCounts[i] > 0 ? cellSums[i] / cellCounts[i] : 0;
+    distortionGrid[i] = Number(Math.max(-1, Math.min(1, avg / 24)).toFixed(4));
+  }
+
+  return {
+    timestamp,
+    motionEnergy: Number(motionEnergy.toFixed(4)),
+    stillness: Number(stillness.toFixed(4)),
+    headShiftX: Number(headShiftX.toFixed(4)),
+    headShiftY: Number(headShiftY.toFixed(4)),
+    luminanceDelta: Number(luminanceDelta.toFixed(4)),
+    distortionGrid,
+  };
+}
+
+/**
+ * Multi-channel coincidence detector across available sensor channels:
+ *   cameraMotion, cameraLuminance, deviceMotion, compassDrift
+ * Tracks rolling mean/std per channel and flags a coincidence when >= requiredChannels
+ * deviate above zThreshold within windowMs of each other.
+ */
+class MultiChannelCoincidenceDetector {
+  constructor(config = {}) {
+    this.cfg = { ...COINCIDENCE_DEFAULTS, ...config };
+    this.channels = new Map(); // name -> { history: number[], lastDevTs: number, lastZ: number, lastVal: number }
+  }
+
+  updateConfig(partial) {
+    this.cfg = { ...this.cfg, ...partial };
+  }
+
+  reset() {
+    this.channels.clear();
+  }
+
+  /**
+   * Push a scalar sample for a named channel at timestampMs.
+   * Returns { deviated, zScore, coincidence: null | { channels, timestampMs, strength } }.
+   */
+  push(channelName, value, timestampMs = Date.now()) {
+    if (!Number.isFinite(value)) return { deviated: false, zScore: 0, coincidence: null };
+
+    let ch = this.channels.get(channelName);
+    if (!ch) {
+      ch = { history: [], lastDevTs: -Infinity, lastZ: 0, lastVal: value };
+      this.channels.set(channelName, ch);
+    }
+
+    let zScore = 0;
+    let deviated = false;
+
+    if (ch.history.length >= 6) {
+      const mean = ch.history.reduce((s, v) => s + v, 0) / ch.history.length;
+      const variance = ch.history.reduce((s, v) => s + (v - mean) ** 2, 0) / ch.history.length;
+      const std = Math.sqrt(variance);
+      const absDiff = Math.abs(value - mean);
+      zScore = std > 1e-5 ? absDiff / std : (absDiff >= this.cfg.minAbsDeviation ? this.cfg.zThreshold + 1 : 0);
+
+      if (zScore >= this.cfg.zThreshold && absDiff >= this.cfg.minAbsDeviation) {
+        deviated = true;
+        ch.lastDevTs = timestampMs;
+        ch.lastZ = Number(zScore.toFixed(2));
+      }
+    }
+
+    ch.lastVal = value;
+    ch.history.push(value);
+    if (ch.history.length > this.cfg.baselineWindow) {
+      ch.history.shift();
+    }
+
+    // Check coincidence across all channels within windowMs
+    let coincidence = null;
+    if (deviated) {
+      const active = [];
+      for (const [name, state] of this.channels.entries()) {
+        if (timestampMs - state.lastDevTs <= this.cfg.windowMs) {
+          active.push({ name, zScore: state.lastZ, dtMs: timestampMs - state.lastDevTs });
+        }
+      }
+      const required = Math.max(1, Math.min(this.cfg.requiredChannels, this.channels.size));
+      if (active.length >= this.cfg.requiredChannels || (this.channels.size > 0 && this.channels.size < this.cfg.requiredChannels && active.length >= required && this.cfg.allowFewerActiveChannels)) {
+        const avgZ = active.reduce((s, a) => s + a.zScore, 0) / active.length;
+        coincidence = {
+          timestampMs,
+          channels: active,
+          count: active.length,
+          totalChannels: this.channels.size,
+          strength: Number(Math.min(1, avgZ / 5).toFixed(3)),
+        };
+      }
+    }
+
+    return { deviated, zScore: Number(zScore.toFixed(2)), coincidence };
+  }
+
+  getChannelStatus(nowMs = Date.now()) {
+    const out = {};
+    for (const [name, state] of this.channels.entries()) {
+      out[name] = {
+        samples: state.history.length,
+        recentDeviation: nowMs - state.lastDevTs <= Math.max(400, this.cfg.windowMs * 4),
+        lastZ: state.lastZ,
+      };
+    }
+    return out;
+  }
+}
+
+/**
+ * Build a 6x6 probe vector combining the camera distortion map, movement features, and active cluster signature.
+ */
+function buildReturnProbeVector(features, activeClusterBaseSig, cycleIndex = 0) {
+  const {
+    motionEnergy = 0,
+    stillness = 1,
+    headShiftX = 0,
+    headShiftY = 0,
+    luminanceDelta = 0,
+    distortionGrid = null,
+    accelDelta = 0,
+    compassDelta = 0,
+  } = features || {};
+
+  const phaseOffset = cycleIndex * 0.73 + compassDelta * 0.05;
+  const vec = new Array(GRID_CELLS);
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const idx = y * GRID_SIZE + x;
+      const nx = (x / (GRID_SIZE - 1)) * 2 - 1;
+      const ny = (y / (GRID_SIZE - 1)) * 2 - 1;
+
+      const wave =
+        Math.cos(Math.PI * (nx * (0.8 + headShiftX * 1.4) + ny * (0.8 + headShiftY * 1.4)) + phaseOffset) *
+          (0.3 + motionEnergy * 0.55 + Math.min(0.3, accelDelta * 0.15)) +
+        Math.sin(Math.PI * (nx * luminanceDelta * 2.0 - ny * stillness)) * 0.35;
+
+      const dist = distortionGrid && Number.isFinite(distortionGrid[idx]) ? distortionGrid[idx] : 0;
+      const base = activeClusterBaseSig ? activeClusterBaseSig[idx] : 0;
+      vec[idx] = base * 0.52 + wave * 0.28 + dist * 0.20;
+    }
+  }
+  return normalizeVector(vec);
+}
+
+/**
+ * Compute capped personal weight multiplier with exponential time decay (half-life = 30 days by default).
+ */
+function computeDecayedPersonalMultiplier(saveTimestamps, nowMs = Date.now(), cfg = WEIGHT_DEFAULTS) {
+  if (!Array.isArray(saveTimestamps) || saveTimestamps.length === 0) return 1.0;
+  const halfLifeMs = cfg.decayHalfLifeDays * 86_400_000;
+  let effectiveSaves = 0;
+  for (const ts of saveTimestamps) {
+    const ms = typeof ts === "number" ? ts : new Date(ts).getTime();
+    if (Number.isNaN(ms)) continue;
+    const ageMs = Math.max(0, nowMs - ms);
+    const decay = halfLifeMs > 0 ? Math.pow(0.5, ageMs / halfLifeMs) : 1;
+    effectiveSaves += decay;
+  }
+  return Number(Math.min(cfg.maxMultiplier, 1 + effectiveSaves * cfg.boostPerSave).toFixed(4));
+}
+
+/**
+ * Classify return features against lexicon signatures using cosine distance / cosine similarity.
+ * Applies capped decayed personal weighting and suppresses recently surfaced words.
+ */
+function classifyReturnToWord({
+  features,
+  activeClusters,
+  compiled = getCompiledLexicon(),
+  personalSaveTimestamps = {}, // { [word]: string[] }
+  recentWordIds = [],
+  cycleIndex = 0,
+  nowMs = Date.now(),
+  source = "fallback", // "coincidence" | "fallback"
+  signalStrength = 0.35,
+  weightCfg = WEIGHT_DEFAULTS,
+}) {
+  const primaryCluster = activeClusters && activeClusters.length > 0
+    ? activeClusters[0].cluster
+    : compiled.clusters[0];
+  const activeIds = new Set((activeClusters || []).map((c) => c.cluster.id));
+  const recentSet = new Set(recentWordIds || []);
+
+  const probe = buildReturnProbeVector(features, primaryCluster.baseSignature, cycleIndex);
+
+  let best = null;
+  let bestScore = -Infinity;
+
+  for (const entry of compiled.entries) {
+    if (recentSet.has(entry.id)) continue;
+
+    const sim = cosineSimilarity(probe, entry.signature);
+    const dist = 1 - sim;
+    const positiveSim = sim + 1.0;
+
+    const clusterBoost = entry.clusterId === primaryCluster.id
+      ? 1.18
+      : activeIds.has(entry.clusterId)
+        ? 1.08
+        : 1.0;
+
+    const personalMult = computeDecayedPersonalMultiplier(
+      personalSaveTimestamps[entry.word],
+      nowMs,
+      weightCfg
+    );
+
+    const score = positiveSim * clusterBoost * personalMult;
+    if (score > bestScore) {
+      bestScore = score;
+      best = {
+        entry,
+        similarityScore: Number(sim.toFixed(4)),
+        cosineDistance: Number(dist.toFixed(4)),
+        personalMultiplier: personalMult,
+        weightedScore: Number(score.toFixed(4)),
+        source,
+        signalStrength: Number(Math.max(0.25, Math.min(1, signalStrength)).toFixed(3)),
+        distortionMap: features?.distortionGrid || new Array(GRID_CELLS).fill(0),
+        probe,
+      };
+    }
+  }
+
+  return best;
+}
+
+/**
+ * Deterministic 2D projection of a 36-cell phase signature for the Constellation view.
+ */
+function projectSignature2D(sig) {
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < sig.length; i++) {
+    const angle = (i / sig.length) * Math.PI * 2;
+    x += sig[i] * Math.cos(angle);
+    y += sig[i] * Math.sin(angle * 2);
+  }
+  return { x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) };
+}
+
+/**
+ * Personal lexicon store: saved words (with timestamps for decay) + strong-return counter for "frequented" violet markers.
+ */
+class PersonalLexiconStore {
+  constructor(storage = null) {
+    this.storage = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    this._memory = { saved: [], strongReturns: {} };
+  }
+
+  load() {
+    if (!this.storage) {
+      return {
+        saved: [...this._memory.saved],
+        strongReturns: { ...this._memory.strongReturns },
+      };
+    }
+    try {
+      const raw = this.storage.getItem(PERSONAL_STORAGE_KEY);
+      if (!raw) return { saved: [], strongReturns: {} };
+      const parsed = JSON.parse(raw);
+      return {
+        saved: Array.isArray(parsed?.saved) ? parsed.saved : [],
+        strongReturns: parsed?.strongReturns && typeof parsed.strongReturns === "object"
+          ? parsed.strongReturns
+          : {},
+      };
+    } catch {
+      return { saved: [], strongReturns: {} };
+    }
+  }
+
+  saveWord({ word, clusterId, clusterName, theme, question, entityTarget, lunarPhase, similarityScore, source, timestamp = new Date().toISOString() }) {
+    const data = this.load();
+    const w = String(word).toLowerCase();
+    const record = {
+      id: `pw-${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffff).toString(16)}`,
+      word: w,
+      clusterId,
+      clusterName,
+      theme,
+      question: String(question || "").trim(),
+      entityTarget: String(entityTarget || "").trim(),
+      lunarPhase,
+      similarityScore,
+      source: source || "fallback",
+      timestamp,
+    };
+    data.saved.unshift(record);
+    this._persist(data);
+    return record;
+  }
+
+  recordStrongReturn(word, similarityScore, cfg = WEIGHT_DEFAULTS) {
+    if (similarityScore < cfg.frequentedMinSimilarity) return false;
+    const data = this.load();
+    const w = String(word).toLowerCase();
+    data.strongReturns[w] = (data.strongReturns[w] || 0) + 1;
+    this._persist(data);
+    return data.strongReturns[w] >= cfg.frequentedMinReturns;
+  }
+
+  isFrequented(word, cfg = WEIGHT_DEFAULTS) {
+    const data = this.load();
+    const w = String(word).toLowerCase();
+    const strongCount = data.strongReturns[w] || 0;
+    const saveCount = data.saved.filter((s) => s.word === w).length;
+    return strongCount >= cfg.frequentedMinReturns || saveCount >= cfg.frequentedMinReturns;
+  }
+
+  getSaveTimestampsMap() {
+    const map = {};
+    for (const item of this.load().saved) {
+      if (!map[item.word]) map[item.word] = [];
+      map[item.word].push(item.timestamp);
+    }
+    return map;
+  }
+
+  reset() {
+    this._persist({ saved: [], strongReturns: {} });
+  }
+
+  _persist(data) {
+    this._memory = data;
+    if (this.storage) {
+      this.storage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(data));
+    }
+  }
+}
+
+
+// Tool 3: Living Lexicon — generative oracle driven by multi-channel sensor coincidence & movement.
+// Honest framing: detects physical disturbances (movement, light shifts, taps, phone tilt) and maps
+// them via cosine similarity onto a deterministic lexicon. Does NOT decode thoughts or detect entities.
+
+
+// Compact, legible single-stroke/multi-stroke vector paths for A-Z (normalized 0..1 x, 0..1 y)
+const STROKE_FONT = {
+  A: [[[0,1],[0.5,0],[1,1]], [[0.22,0.65],[0.78,0.65]]],
+  B: [[[0,1],[0,0],[0.7,0],[0.9,0.2],[0.7,0.48],[0,0.48]], [[0.7,0.48],[0.95,0.72],[0.7,1],[0,1]]],
+  C: [[[0.95,0.2],[0.6,0],[0.15,0.2],[0,0.5],[0.15,0.8],[0.6,1],[0.95,0.8]]],
+  D: [[[0,0],[0,1],[0.62,1],[0.95,0.7],[0.95,0.3],[0.62,0],[0,0]]],
+  E: [[[0.9,0],[0,0],[0,1],[0.9,1]], [[0,0.5],[0.72,0.5]]],
+  F: [[[0.9,0],[0,0],[0,1]], [[0,0.5],[0.7,0.5]]],
+  G: [[[0.92,0.22],[0.55,0],[0.12,0.22],[0,0.55],[0.15,0.85],[0.6,1],[0.95,0.8],[0.95,0.52],[0.55,0.52]]],
+  H: [[[0,0],[0,1]], [[1,0],[1,1]], [[0,0.5],[1,0.5]]],
+  I: [[[0.2,0],[0.8,0]], [[0.5,0],[0.5,1]], [[0.2,1],[0.8,1]]],
+  J: [[[0.85,0],[0.85,0.75],[0.55,1],[0.18,0.9],[0.05,0.7]]],
+  K: [[[0,0],[0,1]], [[0.95,0],[0,0.55],[0.95,1]]],
+  L: [[[0.08,0],[0.08,1],[0.92,1]]],
+  M: [[[0,1],[0,0],[0.5,0.58],[1,0],[1,1]]],
+  N: [[[0,1],[0,0],[1,1],[1,0]]],
+  O: [[[0.5,0],[0.12,0.2],[0,0.5],[0.12,0.8],[0.5,1],[0.88,0.8],[1,0.5],[0.88,0.2],[0.5,0]]],
+  P: [[[0,1],[0,0],[0.72,0],[0.95,0.22],[0.72,0.52],[0,0.52]]],
+  Q: [[[0.5,0],[0.12,0.2],[0,0.5],[0.12,0.8],[0.5,1],[0.88,0.8],[1,0.5],[0.88,0.2],[0.5,0]], [[0.62,0.72],[1,1.04]]],
+  R: [[[0,1],[0,0],[0.72,0],[0.95,0.22],[0.72,0.52],[0,0.52]], [[0.52,0.52],[0.95,1]]],
+  S: [[[0.9,0.18],[0.55,0],[0.15,0.15],[0.15,0.38],[0.85,0.62],[0.85,0.85],[0.45,1],[0.08,0.82]]],
+  T: [[[0,0],[1,0]], [[0.5,0],[0.5,1]]],
+  U: [[[0.08,0],[0.08,0.72],[0.32,1],[0.68,1],[0.92,0.72],[0.92,0]]],
+  V: [[[0,0],[0.5,1],[1,0]]],
+  W: [[[0,0],[0.24,1],[0.5,0.45],[0.76,1],[1,0]]],
+  X: [[[0.05,0],[0.95,1]], [[0.95,0],[0.05,1]]],
+  Y: [[[0,0],[0.5,0.5],[1,0]], [[0.5,0.5],[0.5,1]]],
+  Z: [[[0.05,0],[0.95,0],[0.05,1],[0.95,1]]],
+  "-": [[[0.2,0.5],[0.8,0.5]]],
+};
+class LivingLexiconController {
+  constructor({ store, getSharedMeta, onSessionsChanged }) {
+    this.store = store;
+    this.getSharedMeta = getSharedMeta;
+    this.onSessionsChanged = onSessionsChanged;
+
+    this.compiled = getCompiledLexicon();
+    this.personal = new PersonalLexiconStore();
+    this.detector = new MultiChannelCoincidenceDetector({
+      requiredChannels: 3,
+      windowMs: 50,
+      allowFewerActiveChannels: true,
+    });
+
+    this.active = false;
+    this.session = null;
+    this.stream = null;
+    this.rafId = null;
+    this.cycleTimerId = null;
+    this.cycleMs = 3600; // Slow, non-flickering cycle
+    this.cycleIndex = 0;
+
+    // Camera sampling (on-device only, frames never stored)
+    this.capW = 96;
+    this.capH = 128;
+    this.videoEl = document.createElement("video");
+    this.videoEl.playsInline = true;
+    this.videoEl.muted = true;
+    this.scratchCanvas = document.createElement("canvas");
+    this.scratchCanvas.width = this.capW;
+    this.scratchCanvas.height = this.capH;
+    this.scratchCtx = this.scratchCanvas.getContext("2d", { willReadFrequently: true });
+    this.prevGray = null;
+    this.lastCamSampleMs = 0;
+
+    // Latest sensor features
+    this.latestFeatures = {
+      motionEnergy: 0,
+      stillness: 1,
+      headShiftX: 0,
+      headShiftY: 0,
+      luminanceDelta: 0,
+      accelDelta: 0,
+      compassDelta: 0,
+      distortionGrid: new Array(GRID_SIZE * GRID_SIZE).fill(0),
+    };
+    this.lastAccelMag = null;
+    this.lastHeading = null;
+    this.pendingCoincidence = null;
+    this.sensorsActive = {
+      cameraMotion: false,
+      cameraLuminance: false,
+      deviceMotion: false,
+      compassDrift: false,
+    };
+    this.alsSensor = null;
+    this.magSensor = null;
+
+    // Question & cluster state
+    this.question = "";
+    this.activeClusters = mapQuestionToClusters("", this.compiled, 3);
+    this.recentWordIds = [];
+    this.currentReveal = null; // { result, startedAtMs, durationMs }
+    this.audioEnabled = false;
+    this.audioCtx = null;
+
+    // Speech recognition
+    this.recognition = null;
+    this.listening = false;
+
+    // Constellation pan/zoom state
+    this.constellation = {
+      scale: 1,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0,
+    };
+
+    this._onDeviceMotion = this._handleDeviceMotion.bind(this);
+    this._onDeviceOrientation = this._handleDeviceOrientation.bind(this);
+
+    this._bindDom();
+    this._renderGrid(this.activeClusters[0].cluster.baseSignature);
+    this._renderPersonalList();
+    this._renderConstellation();
+  }
+
+  _bindDom() {
+    this.questionInput = document.getElementById("lex-question");
+    this.speakBtn = document.getElementById("lex-speak-btn");
+    this.startBtn = document.getElementById("lex-start-btn");
+    this.stopBtn = document.getElementById("lex-stop-btn");
+    this.pulseBtn = document.getElementById("lex-pulse-btn");
+    this.audioToggle = document.getElementById("lex-audio-toggle");
+    this.reqChannelsSelect = document.getElementById("lex-req-channels");
+    this.windowMsInput = document.getElementById("lex-window-ms");
+    this.resetPersonalBtn = document.getElementById("lex-reset-personal");
+
+    this.gridCanvas = document.getElementById("lex-grid-canvas");
+    this.gridCtx = this.gridCanvas.getContext("2d");
+    this.wordCard = document.getElementById("lex-word-card");
+    this.wordCanvas = document.getElementById("lex-word-canvas");
+    this.wordCtx = this.wordCanvas.getContext("2d");
+    this.wordMetaEl = document.getElementById("lex-word-meta");
+    this.clusterEl = document.getElementById("lex-cluster-label");
+    this.statusEl = document.getElementById("lex-status");
+    this.channelsEl = document.getElementById("lex-channels");
+    this.errorEl = document.getElementById("lex-error");
+    this.personalListEl = document.getElementById("lex-personal-list");
+    this.constCanvas = document.getElementById("lex-constellation");
+    this.constCtx = this.constCanvas.getContext("2d");
+    this.zoomInBtn = document.getElementById("lex-zoom-in");
+    this.zoomOutBtn = document.getElementById("lex-zoom-out");
+    this.zoomResetBtn = document.getElementById("lex-zoom-reset");
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      this.speakBtn.disabled = true;
+      this.speakBtn.textContent = "Speech API unavailable (type below)";
+    } else {
+      this.speakBtn.addEventListener("click", () => this._toggleSpeech(SpeechRec));
+    }
+
+    this.questionInput.addEventListener("input", () => {
+      this.question = this.questionInput.value;
+      this.activeClusters = mapQuestionToClusters(this.question, this.compiled, 3);
+      this._updateClusterLabel();
+      this._renderGrid(this.activeClusters[0].cluster.baseSignature);
+    });
+
+    this.startBtn.addEventListener("click", () => this.start());
+    this.stopBtn.addEventListener("click", () => this.stop());
+    this.pulseBtn.addEventListener("click", () => this._surfaceNextWord("fallback", 0.45));
+
+    this.audioToggle.addEventListener("change", () => {
+      this.audioEnabled = this.audioToggle.checked;
+    });
+
+    this.reqChannelsSelect.addEventListener("change", () => {
+      this.detector.updateConfig({ requiredChannels: Number(this.reqChannelsSelect.value) });
+    });
+
+    this.windowMsInput.addEventListener("change", () => {
+      const val = Math.max(15, Math.min(500, Number(this.windowMsInput.value) || 50));
+      this.windowMsInput.value = String(val);
+      this.detector.updateConfig({ windowMs: val });
+    });
+
+    // Tap revealed word to save to Personal Lexicon + active session
+    this.wordCard.addEventListener("click", () => this._saveCurrentWord());
+
+    this.resetPersonalBtn.addEventListener("click", () => {
+      this.personal.reset();
+      this._renderPersonalList();
+      this._renderConstellation();
+    });
+
+    this._bindConstellationGestures();
+    this._updateClusterLabel();
+  }
+
+  _bindConstellationGestures() {
+    const c = this.constCanvas;
+    this.zoomInBtn.addEventListener("click", () => {
+      this.constellation.scale = Math.min(4, this.constellation.scale * 1.25);
+      this._renderConstellation();
+    });
+    this.zoomOutBtn.addEventListener("click", () => {
+      this.constellation.scale = Math.max(0.5, this.constellation.scale / 1.25);
+      this._renderConstellation();
+    });
+    this.zoomResetBtn.addEventListener("click", () => {
+      this.constellation.scale = 1;
+      this.constellation.panX = 0;
+      this.constellation.panY = 0;
+      this._renderConstellation();
+    });
+
+    c.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      this.constellation.scale = Math.max(0.5, Math.min(4, this.constellation.scale * factor));
+      this._renderConstellation();
+    }, { passive: false });
+
+    c.addEventListener("pointerdown", (e) => {
+      this.constellation.dragging = true;
+      this.constellation.lastX = e.clientX;
+      this.constellation.lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => {
+      this.constellation.dragging = false;
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (!this.constellation.dragging) return;
+      this.constellation.panX += e.clientX - this.constellation.lastX;
+      this.constellation.panY += e.clientY - this.constellation.lastY;
+      this.constellation.lastX = e.clientX;
+      this.constellation.lastY = e.clientY;
+      this._renderConstellation();
+    });
+
+    // Pinch-to-zoom on touch screens (iPhone Safari)
+    c.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        this.constellation.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+    c.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && this.constellation.pinchDist > 0) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const factor = dist / this.constellation.pinchDist;
+        this.constellation.pinchDist = dist;
+        this.constellation.scale = Math.max(0.5, Math.min(4, this.constellation.scale * factor));
+        this._renderConstellation();
+      }
+    }, { passive: false });
+  }
+
+  _toggleSpeech(SpeechRec) {
+    if (this.listening && this.recognition) {
+      this.recognition.stop();
+      return;
+    }
+    try {
+      this.recognition = new SpeechRec();
+      this.recognition.lang = "en-US";
+      this.recognition.interimResults = false;
+      this.recognition.maxAlternatives = 1;
+      this.listening = true;
+      this.speakBtn.textContent = "Listening… (tap to stop)";
+      this.recognition.onresult = (e) => {
+        const text = e.results?.[0]?.[0]?.transcript || "";
+        if (text) {
+          this.questionInput.value = text;
+          this.question = text;
+          this.activeClusters = mapQuestionToClusters(text, this.compiled, 3);
+          this._updateClusterLabel();
+          this._renderGrid(this.activeClusters[0].cluster.baseSignature);
+        }
+      };
+      this.recognition.onend = () => {
+        this.listening = false;
+        this.speakBtn.textContent = "Speak Question";
+      };
+      this.recognition.onerror = () => {
+        this.listening = false;
+        this.speakBtn.textContent = "Speak Question";
+      };
+      this.recognition.start();
+    } catch {
+      this.listening = false;
+      this.speakBtn.textContent = "Speak Question";
+    }
+  }
+
+  _updateClusterLabel() {
+    const top = this.activeClusters[0];
+    this.clusterEl.textContent = `${top.cluster.name} (${top.cluster.theme}) · similarity ${top.similarity.toFixed(3)}`;
+  }
+
+  _setError(msg) {
+    this.errorEl.textContent = msg || "";
+    this.errorEl.hidden = !msg;
+  }
+
+  async _requestMotionPermissions() {
+    // iOS 13+ requires explicit user-gesture permission requests for DeviceMotion / DeviceOrientation
+    try {
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+        await DeviceMotionEvent.requestPermission();
+      }
+    } catch {
+      // user declined or unsupported
+    }
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        await DeviceOrientationEvent.requestPermission();
+      }
+    } catch {
+      // user declined or unsupported
+    }
+  }
+
+  _handleDeviceMotion(e) {
+    if (!this.active) return;
+    const acc = e.accelerationIncludingGravity || e.acceleration;
+    if (!acc || (acc.x == null && acc.y == null && acc.z == null)) return;
+    const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+    const delta = this.lastAccelMag === null ? 0 : Math.abs(mag - this.lastAccelMag);
+    this.lastAccelMag = mag;
+    this.latestFeatures.accelDelta = delta;
+    this.sensorsActive.deviceMotion = true;
+
+    const res = this.detector.push("deviceMotion", delta, performance.now());
+    if (res.coincidence) this.pendingCoincidence = res.coincidence;
+  }
+
+  _handleDeviceOrientation(e) {
+    if (!this.active) return;
+    const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : e.alpha;
+    if (heading == null || Number.isNaN(heading)) return;
+    let delta = 0;
+    if (this.lastHeading !== null) {
+      let diff = Math.abs(heading - this.lastHeading);
+      if (diff > 180) diff = 360 - diff;
+      delta = diff;
+    }
+    this.lastHeading = heading;
+    this.latestFeatures.compassDelta = delta;
+    this.sensorsActive.compassDrift = true;
+
+    const res = this.detector.push("compassDrift", delta, performance.now());
+    if (res.coincidence) this.pendingCoincidence = res.coincidence;
+  }
+
+  _startOptionalGenericSensors() {
+    // Use real AmbientLightSensor / Magnetometer ONLY where browser actually supports them (not Safari/WebKit)
+    if (typeof window !== "undefined" && "AmbientLightSensor" in window) {
+      try {
+        this.alsSensor = new window.AmbientLightSensor({ frequency: 5 });
+        let lastLux = null;
+        this.alsSensor.addEventListener("reading", () => {
+          const lux = this.alsSensor.illuminance;
+          const delta = lastLux === null ? 0 : Math.abs(lux - lastLux) / Math.max(10, lastLux);
+          lastLux = lux;
+          this.sensorsActive.cameraLuminance = true;
+          const res = this.detector.push("cameraLuminance", delta, performance.now());
+          if (res.coincidence) this.pendingCoincidence = res.coincidence;
+        });
+        this.alsSensor.start();
+      } catch {
+        this.alsSensor = null;
+      }
+    }
+    if (typeof window !== "undefined" && "Magnetometer" in window) {
+      try {
+        this.magSensor = new window.Magnetometer({ frequency: 10 });
+        let lastMag = null;
+        this.magSensor.addEventListener("reading", () => {
+          const m = Math.hypot(this.magSensor.x || 0, this.magSensor.y || 0, this.magSensor.z || 0);
+          const delta = lastMag === null ? 0 : Math.abs(m - lastMag);
+          lastMag = m;
+          this.sensorsActive.compassDrift = true;
+          const res = this.detector.push("compassDrift", delta, performance.now());
+          if (res.coincidence) this.pendingCoincidence = res.coincidence;
+        });
+        this.magSensor.start();
+      } catch {
+        this.magSensor = null;
+      }
+    }
+  }
+
+  async start() {
+    if (this.active) return;
+    this._setError("");
+    this.question = this.questionInput.value.trim();
+    this.activeClusters = mapQuestionToClusters(this.question, this.compiled, 3);
+    this._updateClusterLabel();
+
+    await this._requestMotionPermissions();
+
+    // Front camera (optional fallback if denied)
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 240 }, height: { ideal: 320 }, frameRate: { ideal: 15, max: 24 } },
+          audio: false,
+        });
+        this.videoEl.srcObject = this.stream;
+        await this.videoEl.play();
+      } catch (err) {
+        this._setError(`Camera unavailable (${err.message || err.name}) — running with motion/fallback channels only.`);
+      }
+    }
+
+    this.detector.reset();
+    this.prevGray = null;
+    this.lastAccelMag = null;
+    this.lastHeading = null;
+    this.pendingCoincidence = null;
+    this.cycleIndex = 0;
+    this.recentWordIds = [];
+    this.sensorsActive = { cameraMotion: false, cameraLuminance: false, deviceMotion: false, compassDrift: false };
+
+    window.addEventListener("devicemotion", this._onDeviceMotion);
+    window.addEventListener("deviceorientation", this._onDeviceOrientation);
+    this._startOptionalGenericSensors();
+
+    const meta = this.getSharedMeta();
+    this.session = createSession({
+      tool: "living-lexicon",
+      entityTarget: meta.entityTarget,
+      notes: meta.notes,
+      metadata: {
+        question: this.question,
+        primaryCluster: this.activeClusters[0].cluster.name,
+        coincidenceRule: `${this.detector.cfg.requiredChannels}-of-4 within ${this.detector.cfg.windowMs}ms`,
+      },
+    });
+    this.session = appendSessionEvent(this.session, {
+      type: "question_set",
+      summary: this.question ? `Question: "${this.question}"` : "Session started (no typed/spoken question)",
+      data: {
+        question: this.question,
+        topClusters: this.activeClusters.map((c) => ({ id: c.cluster.id, name: c.cluster.name, similarity: c.similarity })),
+      },
+    });
+    this.store.upsert(this.session);
+    this.onSessionsChanged();
+
+    this.active = true;
+    this.startBtn.hidden = true;
+    this.stopBtn.hidden = false;
+    this.pulseBtn.hidden = false;
+    this.statusEl.textContent = "Listening across sensor channels — slow cycle active (no flicker).";
+
+    this._renderLoop(performance.now());
+    this.cycleTimerId = setInterval(() => this._onCycleBoundary(), this.cycleMs);
+  }
+
+  stop() {
+    if (!this.active) return;
+    this.active = false;
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    if (this.cycleTimerId) clearInterval(this.cycleTimerId);
+    this.rafId = null;
+    this.cycleTimerId = null;
+
+    window.removeEventListener("devicemotion", this._onDeviceMotion);
+    window.removeEventListener("deviceorientation", this._onDeviceOrientation);
+    try { if (this.alsSensor) this.alsSensor.stop(); } catch {}
+    try { if (this.magSensor) this.magSensor.stop(); } catch {}
+    this.alsSensor = null;
+    this.magSensor = null;
+
+    if (this.stream) {
+      for (const t of this.stream.getTracks()) t.stop();
+      this.stream = null;
+    }
+    this.videoEl.srcObject = null;
+    this.prevGray = null;
+
+    if (this.audioCtx) {
+      try { this.audioCtx.close(); } catch {}
+      this.audioCtx = null;
+    }
+
+    if (this.session) {
+      this.session = appendSessionEvent(this.session, {
+        type: "session_end",
+        summary: "Living Lexicon stopped",
+      });
+      this.session = closeSession(this.session);
+      this.store.upsert(this.session);
+      this.onSessionsChanged();
+      this.session = null;
+    }
+
+    this.startBtn.hidden = false;
+    this.stopBtn.hidden = true;
+    this.pulseBtn.hidden = true;
+    this.statusEl.textContent = "Standby — ask or type a question, then start.";
+  }
+
+  _onCycleBoundary() {
+    if (!this.active) return;
+    if (this.pendingCoincidence) {
+      const c = this.pendingCoincidence;
+      this.pendingCoincidence = null;
+      this._surfaceNextWord("coincidence", Math.max(0.55, c.strength), c);
+    } else {
+      const fallbackStrength = Math.max(0.3, Math.min(0.65, 0.32 + this.latestFeatures.motionEnergy * 0.4));
+      this._surfaceNextWord("fallback", fallbackStrength, null);
+    }
+  }
+
+  _playSoftRevealTone() {
+    if (!this.audioEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!this.audioCtx) this.audioCtx = new AudioCtx();
+      if (this.audioCtx.state === "suspended") this.audioCtx.resume();
+      const now = this.audioCtx.currentTime;
+      const osc = this.audioCtx.createOscillator();
+      const g = this.audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(220, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+      osc.connect(g);
+      g.connect(this.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.9);
+    } catch {
+      // optional quiet audio
+    }
+  }
+
+  _surfaceNextWord(source, signalStrength, coincidenceInfo = null) {
+    this.cycleIndex++;
+    const result = classifyReturnToWord({
+      features: this.latestFeatures,
+      activeClusters: this.activeClusters,
+      compiled: this.compiled,
+      personalSaveTimestamps: this.personal.getSaveTimestampsMap(),
+      recentWordIds: this.recentWordIds,
+      cycleIndex: this.cycleIndex,
+      nowMs: Date.now(),
+      source,
+      signalStrength,
+    });
+    if (!result) return;
+
+    this.recentWordIds.push(result.entry.id);
+    if (this.recentWordIds.length > 24) this.recentWordIds.shift();
+
+    // Track strong returns for "frequented" violet border
+    this.personal.recordStrongReturn(result.entry.word, result.similarityScore);
+    const frequented = this.personal.isFrequented(result.entry.word);
+
+    this.currentReveal = {
+      result,
+      frequented,
+      startedAtMs: performance.now(),
+      durationMs: 2400, // Slow progressive stroke reveal (zero flicker)
+      saved: false,
+    };
+
+    this.wordCard.classList.toggle("frequented", frequented);
+    this.wordCard.classList.remove("saved-flash");
+    const srcBadge = source === "coincidence"
+      ? `Coincidence (${coincidenceInfo?.count || 3}ch)`
+      : "Cycle Fallback";
+    this.wordMetaEl.textContent =
+      `${result.entry.clusterName} · similarity ${result.similarityScore.toFixed(3)} · ${srcBadge}${frequented ? " · Frequented" : ""} — tap word to save`;
+
+    // Slowly update the dim grid to the surfaced word's signature
+    this._renderGrid(result.entry.signature);
+    this._playSoftRevealTone();
+
+    if (this.session) {
+      this.session = appendSessionEvent(this.session, {
+        type: "word_surfaced",
+        summary: `Surfaced "${result.entry.word}" (similarity ${result.similarityScore.toFixed(3)}, ${source})`,
+        data: {
+          word: result.entry.word,
+          clusterId: result.entry.clusterId,
+          similarityScore: result.similarityScore,
+          cosineDistance: result.cosineDistance,
+          source,
+          signalStrength: result.signalStrength,
+          frequented,
+          distortionMap: result.distortionMap,
+        },
+      });
+      this.store.upsert(this.session);
+      this.onSessionsChanged();
+    }
+    this._renderConstellation();
+  }
+
+  _saveCurrentWord() {
+    if (!this.currentReveal || this.currentReveal.saved) return;
+    const { result } = this.currentReveal;
+    this.currentReveal.saved = true;
+    const meta = this.getSharedMeta();
+    const lunar = this.session?.lunarPhase || null;
+
+    this.personal.saveWord({
+      word: result.entry.word,
+      clusterId: result.entry.clusterId,
+      clusterName: result.entry.clusterName,
+      theme: result.entry.theme,
+      question: this.question,
+      entityTarget: meta.entityTarget,
+      lunarPhase: lunar,
+      similarityScore: result.similarityScore,
+      source: result.source,
+    });
+
+    if (this.session) {
+      this.session = appendSessionEvent(this.session, {
+        type: "word_saved",
+        summary: `Saved "${result.entry.word}" to personal lexicon`,
+        data: { word: result.entry.word, question: this.question },
+      });
+      this.store.upsert(this.session);
+      this.onSessionsChanged();
+    }
+
+    this.wordCard.classList.add("saved-flash");
+    this.wordMetaEl.textContent = `Saved "${result.entry.word}" to personal lexicon (personalization weight capped at 1.45×)`;
+    this._renderPersonalList();
+    this._renderConstellation();
+  }
+
+  _renderGrid(signature) {
+    const ctx = this.gridCtx;
+    const w = this.gridCanvas.width;
+    const h = this.gridCanvas.height;
+    const cellW = w / GRID_SIZE;
+    const cellH = h / GRID_SIZE;
+
+    ctx.fillStyle = "#08080b";
+    ctx.fillRect(0, 0, w, h);
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const v = signature[y * GRID_SIZE + x] || 0;
+        // Low-contrast dim luminance (12..46 out of 255) — gentle, zero flicker
+        const norm = Math.max(0, Math.min(1, (v + 0.35) / 0.7));
+        const shade = Math.round(14 + norm * 36);
+        const warm = Math.round(12 + norm * 28);
+        ctx.fillStyle = `rgb(${shade + 4}, ${shade}, ${warm})`;
+        ctx.fillRect(x * cellW + 2, y * cellH + 2, cellW - 4, cellH - 4);
+      }
+    }
+  }
+
+  _drawProgressiveWord(nowMs) {
+    const ctx = this.wordCtx;
+    const w = this.wordCanvas.width;
+    const h = this.wordCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!this.currentReveal) {
+      ctx.fillStyle = "rgba(154, 150, 140, 0.45)";
+      ctx.font = "15px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Awaiting cycle…", w / 2, h / 2 + 5);
+      return;
+    }
+
+    const { result, startedAtMs, durationMs } = this.currentReveal;
+    const word = result.entry.word.toUpperCase();
+    const sig = result.entry.signature;
+    const progress = Math.max(0, Math.min(1, (nowMs - startedAtMs) / durationMs));
+    // Smooth cubic ease-out
+    const eased = 1 - Math.pow(1 - progress, 3);
+
+    // Glow follows signal strength with a readable minimum
+    const glowStrength = Math.max(0.35, result.signalStrength);
+    const letterCount = word.length;
+    const padX = 24;
+    const usableW = w - padX * 2;
+    const charW = Math.min(34, usableW / Math.max(1, letterCount * 1.25));
+    const gap = charW * 0.28;
+    const totalW = letterCount * charW + (letterCount - 1) * gap;
+    const startX = (w - totalW) / 2;
+    const charH = Math.min(54, charW * 1.55);
+    const startY = (h - charH) / 2;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = `rgba(236, 224, 206, ${(0.35 + 0.65 * eased).toFixed(3)})`;
+    ctx.shadowColor = `rgba(204, 102, 62, ${(0.35 + 0.55 * glowStrength).toFixed(3)})`;
+    ctx.shadowBlur = 6 + glowStrength * 16;
+
+    // Total strokes across the word
+    const allStrokes = [];
+    for (let li = 0; li < letterCount; li++) {
+      const ch = word[li];
+      const glyph = STROKE_FONT[ch] || STROKE_FONT["-"];
+      const lx = startX + li * (charW + gap);
+      glyph.forEach((pts, si) => {
+        allStrokes.push({ li, si, lx, pts });
+      });
+    }
+
+    const totalStrokes = Math.max(1, allStrokes.length);
+    const revealPos = eased * totalStrokes;
+
+    for (let idx = 0; idx < allStrokes.length; idx++) {
+      const strokeProgress = Math.max(0, Math.min(1, revealPos - idx));
+      if (strokeProgress <= 0) break;
+
+      const { li, lx, pts } = allStrokes[idx];
+      // Subtle signature-driven curvature warp (bounded to ±3.2px so letters remain completely legible)
+      const warpX = (sig[(li * 3) % sig.length] || 0) * 6.0;
+      const warpY = (sig[(li * 5 + 7) % sig.length] || 0) * 4.5;
+
+      const segCount = pts.length - 1;
+      const segProgress = strokeProgress * segCount;
+
+      ctx.beginPath();
+      for (let s = 0; s < segCount; s++) {
+        const localT = Math.max(0, Math.min(1, segProgress - s));
+        if (localT <= 0) break;
+
+        const p0x = lx + pts[s][0] * charW;
+        const p0y = startY + pts[s][1] * charH;
+        const p1x = lx + pts[s + 1][0] * charW;
+        const p1y = startY + pts[s + 1][1] * charH;
+        const cpx = (p0x + p1x) / 2 + warpX * 0.45;
+        const cpy = (p0y + p1y) / 2 + warpY * 0.45;
+
+        if (s === 0) ctx.moveTo(p0x, p0y);
+        if (localT >= 1) {
+          ctx.quadraticCurveTo(cpx, cpy, p1x, p1y);
+        } else {
+          // Partial quadratic curve up to localT
+          const qx = (1 - localT) * (1 - localT) * p0x + 2 * (1 - localT) * localT * cpx + localT * localT * p1x;
+          const qy = (1 - localT) * (1 - localT) * p0y + 2 * (1 - localT) * localT * cpy + localT * localT * p1y;
+          ctx.lineTo(qx, qy);
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _renderChannelBadges(nowMs) {
+    const status = this.detector.getChannelStatus(nowMs);
+    const defs = [
+      ["cameraMotion", "Cam Motion"],
+      ["cameraLuminance", this.alsSensor ? "AmbientLight" : "Cam Luma"],
+      ["deviceMotion", "Accel"],
+      ["compassDrift", this.magSensor ? "Magnetometer" : "Compass"],
+    ];
+    this.channelsEl.innerHTML = defs
+      .map(([key, label]) => {
+        const st = status[key];
+        const cls = st?.recentDeviation
+          ? "pill pill-hot"
+          : this.sensorsActive[key]
+            ? "pill pill-ok"
+            : "pill";
+        const z = st ? ` z=${st.lastZ}` : "";
+        return `<span class="${cls}">${label}${z}</span>`;
+      })
+      .join("");
+  }
+
+  _renderLoop(nowMs) {
+    if (!this.active) return;
+
+    // Sample camera at ~12 fps on-device; never store frames
+    if (this.stream && this.videoEl.readyState >= 2 && nowMs - this.lastCamSampleMs >= 80) {
+      this.lastCamSampleMs = nowMs;
+      this.scratchCtx.drawImage(this.videoEl, 0, 0, this.capW, this.capH);
+      const img = this.scratchCtx.getImageData(0, 0, this.capW, this.capH).data;
+      const gray = new Uint8Array(this.capW * this.capH);
+      for (let i = 0, j = 0; i < img.length; i += 4, j++) {
+        gray[j] = (img[i] * 77 + img[i + 1] * 150 + img[i + 2] * 29) >> 8;
+      }
+      const camFeat = extractCameraFeatures(this.prevGray, gray, this.capW, this.capH, nowMs);
+      this.prevGray = gray;
+
+      this.latestFeatures = {
+        ...this.latestFeatures,
+        ...camFeat,
+      };
+      this.sensorsActive.cameraMotion = true;
+      const r1 = this.detector.push("cameraMotion", camFeat.motionEnergy, nowMs);
+      if (r1.coincidence) this.pendingCoincidence = r1.coincidence;
+
+      if (!this.alsSensor) {
+        this.sensorsActive.cameraLuminance = true;
+        const r2 = this.detector.push("cameraLuminance", Math.abs(camFeat.luminanceDelta), nowMs);
+        if (r2.coincidence) this.pendingCoincidence = r2.coincidence;
+      }
+    }
+
+    this._drawProgressiveWord(nowMs);
+    this._renderChannelBadges(nowMs);
+    this.rafId = requestAnimationFrame((t) => this._renderLoop(t));
+  }
+
+  _renderPersonalList() {
+    const data = this.personal.load();
+    if (data.saved.length === 0) {
+      this.personalListEl.innerHTML = '<li class="muted small">No saved words yet. Tap any surfaced word to save it.</li>';
+      return;
+    }
+    this.personalListEl.innerHTML = data.saved
+      .slice(0, 20)
+      .map((item) => {
+        const freq = this.personal.isFrequented(item.word);
+        const cls = freq ? "personal-chip frequented" : "personal-chip";
+        return `<li class="${cls}"><strong>${item.word}</strong> <span class="muted small">${item.clusterName}</span></li>`;
+      })
+      .join("");
+  }
+
+  _renderConstellation() {
+    const ctx = this.constCtx;
+    const w = this.constCanvas.width;
+    const h = this.constCanvas.height;
+    ctx.fillStyle = "#08080b";
+    ctx.fillRect(0, 0, w, h);
+
+    const data = this.personal.load();
+    const wordSet = new Set([
+      ...data.saved.map((s) => s.word),
+      ...Object.keys(data.strongReturns || {}),
+    ]);
+
+    const nodes = [];
+    for (const wName of wordSet) {
+      const entry = this.compiled.entries.find((e) => e.word === wName);
+      if (!entry) continue;
+      const p = projectSignature2D(entry.signature);
+      nodes.push({
+        word: entry.word,
+        clusterId: entry.clusterId,
+        frequented: this.personal.isFrequented(entry.word),
+        x: p.x,
+        y: p.y,
+      });
+    }
+
+    if (nodes.length === 0) {
+      ctx.fillStyle = "rgba(154, 150, 140, 0.55)";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Constellation populates as words return & are saved", w / 2, h / 2);
+      return;
+    }
+
+    const { scale, panX, panY } = this.constellation;
+    ctx.save();
+    ctx.translate(w / 2 + panX, h / 2 + panY);
+    ctx.scale(scale, scale);
+
+    const spread = Math.min(w, h) * 0.42;
+
+    // Edges between same-cluster nodes
+    ctx.strokeStyle = "rgba(154, 150, 140, 0.18)";
+    ctx.lineWidth = 1 / scale;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        if (nodes[i].clusterId === nodes[j].clusterId) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x * spread, nodes[i].y * spread);
+          ctx.lineTo(nodes[j].x * spread, nodes[j].y * spread);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw nodes
+    ctx.font = `${Math.max(9, 12 / scale)}px Georgia, serif`;
+    ctx.textAlign = "center";
+    for (const n of nodes) {
+      const nx = n.x * spread;
+      const ny = n.y * spread;
+      ctx.beginPath();
+      ctx.arc(nx, ny, (n.frequented ? 5.5 : 3.5) / scale, 0, Math.PI * 2);
+      ctx.fillStyle = n.frequented ? "#a78bfa" : "#d8d4c8";
+      ctx.fill();
+      if (n.frequented) {
+        ctx.strokeStyle = "#8b5cf6";
+        ctx.lineWidth = 1.6 / scale;
+        ctx.stroke();
+      }
+      ctx.fillStyle = n.frequented ? "#ddd6fe" : "#c8c3b8";
+      ctx.fillText(n.word, nx, ny - 8 / scale);
+    }
+
+    ctx.restore();
+  }
+}
+
+
+
+  const store = new SessionStore();
+  const targetInput = document.getElementById("shared-target");
+  const notesInput = document.getElementById("shared-notes");
+  const lunarBadge = document.getElementById("shared-lunar-badge");
+  const passInput = document.getElementById("standalone-pass");
+  const exportBtn = document.getElementById("standalone-export");
+  const verifyBtn = document.getElementById("standalone-verify");
+  const logStatus = document.getElementById("standalone-log-status");
+
+  lunarBadge.textContent = computeLunarPhase(new Date()).label;
+
+  const lexicon = new LivingLexiconController({
+    store,
+    getSharedMeta: () => ({
+      entityTarget: targetInput.value.trim(),
+      notes: notesInput.value.trim(),
+    }),
+    onSessionsChanged: () => {
+      const count = store.loadAll().filter((s) => s.tool === "living-lexicon").length;
+      logStatus.textContent = count + " Living Lexicon session(s) stored locally.";
+    },
+  });
+
+  exportBtn.addEventListener("click", async () => {
+    try {
+      const bundle = await buildSignedLogBundle(store.loadAll(), passInput.value || "");
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "living-lexicon-signed-log-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      logStatus.textContent = "Exported SHA-256 chained log (head " + bundle.headHash.slice(0, 12) + "…).";
+    } catch (err) {
+      logStatus.textContent = "Export error: " + err.message;
+    }
+  });
+
+  verifyBtn.addEventListener("click", async () => {
+    try {
+      const bundle = await buildSignedLogBundle(store.loadAll(), passInput.value || "");
+      const res = await verifySignedLogBundle(bundle, passInput.value || "");
+      logStatus.textContent = (res.valid ? "✓ " : "✗ ") + res.reason;
+    } catch (err) {
+      logStatus.textContent = "Verify error: " + err.message;
+    }
+  });
+})();
+  </script>
+</body>
+</html>

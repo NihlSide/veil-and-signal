@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Veil & Signal" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Veil &amp; Signal — On-Device Sensory &amp; Ambient PWA</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Veil &amp; Signal</div>
+    <div class="row">
+      <span id="shared-lunar-badge" class="pill">Lunar…</span>
+      <span id="net-badge" class="pill">On-device</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Shared Session Metadata Bar -->
+    <section class="card meta-bar" aria-label="Shared session context">
+      <div>
+        <label for="shared-target">Target / Subject (shared across tools)</label>
+        <input id="shared-target" type="text" placeholder="e.g. Threshold study, Echo-01" />
+      </div>
+      <div>
+        <label for="shared-notes">Session Notes</label>
+        <input id="shared-notes" type="text" placeholder="Room state, lighting, intent…" />
+      </div>
+      <div class="full muted small">
+        Experimental sensory, ambient audio, and generative lexicon suite. Runs 100% on-device with no cloud calls and makes no supernatural claims.
+      </div>
+    </section>
+
+    <!-- TOOL 1: MIRROR-GATE -->
+    <section data-panel="mirror">
+      <div id="mirror-error" class="error-box" hidden></div>
+
+      <div class="mirror-stage">
+        <canvas id="mirror-canvas" width="480" height="640"></canvas>
+      </div>
+
+      <div class="hud-grid">
+        <div class="hud-cell">
+          <div class="muted small">Phase</div>
+          <div id="mirror-phase" class="val">Idle</div>
+        </div>
+        <div class="hud-cell">
+          <div class="muted small">Remaining</div>
+          <div id="mirror-timer" class="val mono">12:00</div>
+        </div>
+        <div class="hud-cell">
+          <div class="muted small">Delay</div>
+          <div id="mirror-delay" class="val mono">0 ms</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <span id="mirror-status" class="small">Standby — prop phone upright with screen facing you.</span>
+          <span id="mirror-breath" class="pill">Ready</span>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <span id="mirror-proxy-badge" class="pill">Attention Proxy: frame stillness (not eye tracking)</span>
+        </div>
+
+        <button id="mirror-start-btn" type="button" class="btn-primary" style="width:100%;">
+          Start Mirror-Gate (12 min)
+        </button>
+
+        <div id="mirror-active-bar" hidden>
+          <button id="mirror-manual-hold-btn" type="button" class="btn-secondary" style="width:100%; margin-bottom:10px;">
+            Hold / Tap to Lock Attention
+          </button>
+          <button id="mirror-return-btn" type="button" class="btn-return">
+            RETURN — End Session &amp; Snap to 0 ms
+          </button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="mirror-volume">Ambient Drone &amp; Brown-Noise Level</label>
+          <input id="mirror-volume" type="range" min="0" max="1" step="0.05" value="0.35" />
+        </div>
+
+        <div class="notice">
+          <strong>Setup &amp; notes:</strong> Prop the phone upright with the screen facing you.
+          Attention lock uses a front-camera stillness proxy (plus manual hold/tap fallback) rather than true eye tracking.
+          When locked, a faint motion-extrapolated ghost layer approximates a forward echo (causal live video cannot show future frames).
+          No 4 Hz flicker is used; the sigil pulses gently below 0.1 Hz. Soft brown noise adds ambient texture and does not hide sound from neighbors.
+          Prolonged dim-light mirror gazing can feel disorienting—tap <strong>Return</strong> and stop anytime if uncomfortable.
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL 2: SIGNAL CARRIER -->
+    <section data-panel="signal" hidden>
+      <div id="signal-error" class="error-box" hidden></div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <strong>Live Room Spectrum &amp; Carrier Formants (F1–F4)</strong>
+          <span id="signal-floor" class="pill mono">-75.0 dB</span>
+        </div>
+        <canvas id="signal-spectrum" class="full-canvas" width="520" height="170"></canvas>
+        <div class="row" style="margin-top:8px;">
+          <span id="signal-status" class="small muted">Standby — tap Start to unlock audio &amp; calibrate room.</span>
+        </div>
+        <div class="row" style="margin-top:6px;">
+          <span id="signal-formants" class="pill mono">730 / 1090 / 2440 / 3200 Hz</span>
+          <span id="signal-mic-flags" class="pill">Mic settings: —</span>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="signal-start-btn" type="button" class="btn-primary" style="flex:1;">Start &amp; Calibrate Room</button>
+          <button id="signal-calibrate-btn" type="button" class="btn-secondary" hidden>Recalibrate (3s)</button>
+          <button id="signal-stop-btn" type="button" class="btn-primary" hidden>Stop</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="signal-offset">Carrier vs Room Floor (<span id="signal-offset-val">-3 dB</span>)</label>
+            <input id="signal-offset" type="range" min="-9" max="9" step="1" value="-3" />
+          </div>
+          <div>
+            <label for="signal-trim">iOS Playback Trim (<span id="signal-trim-val">100%</span>)</label>
+            <input id="signal-trim" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </div>
+          <div>
+            <label for="signal-sensitivity">Anomaly Sensitivity (<span id="signal-sensitivity-val">55%</span>)</label>
+            <input id="signal-sensitivity" type="range" min="0" max="1" step="0.05" value="0.55" />
+          </div>
+          <div>
+            <label for="signal-cooldown">Flag Cooldown (<span id="signal-cooldown-val">4.5s</span>)</label>
+            <input id="signal-cooldown" type="range" min="2" max="15" step="0.5" value="4.5" />
+          </div>
+        </div>
+        <label class="row" style="margin-top:10px; justify-content:flex-start;">
+          <input id="signal-record-clips" type="checkbox" />
+          <span>Save local 4-second audio clip on flagged anomaly (IndexedDB)</span>
+        </label>
+
+        <div class="notice">
+          <strong>Audible range only:</strong> Infrasound (&lt;20 Hz) is excluded because iPhone speakers cannot reproduce it.
+          Enabling the mic on iOS Safari often lowers speaker output volume; use the Playback Trim slider if needed.
+          Flagged entries are <strong>acoustic anomalies for review</strong>—speaker-to-mic feedback, room reflections, ambient noise, and auditory pareidolia commonly produce voice-like clusters and are not evidence of spirits.
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Acoustic Anomalies (for review)</strong>
+        <ul id="signal-anomaly-list" class="anomaly-list">
+          <li class="muted small">No anomalies flagged in this session.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TOOL 3: LIVING LEXICON -->
+    <section data-panel="lexicon" hidden>
+      <div id="lex-error" class="error-box" hidden></div>
+
+      <div class="card">
+        <label for="lex-question">Question (spoken or typed)</label>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="lex-question" type="text" placeholder="Ask or type a question to map semantic clusters…" style="flex:1;" />
+          <button id="lex-speak-btn" type="button" class="btn-secondary small-btn">Speak Question</button>
+        </div>
+        <div class="muted small" style="margin-bottom:8px;">
+          Cluster match: <span id="lex-cluster-label" class="mono">—</span>
+        </div>
+
+        <div class="lex-stage">
+          <canvas id="lex-grid-canvas" width="128" height="128" aria-label="6x6 phase signature grid"></canvas>
+          <div id="lex-word-card" class="word-card" role="button" tabindex="0" aria-label="Tap surfaced word to save">
+            <canvas id="lex-word-canvas" width="320" height="84"></canvas>
+            <div id="lex-word-meta" class="muted small">Tap Start to begin slow sensor cycles.</div>
+          </div>
+        </div>
+
+        <div id="lex-channels" class="row" style="margin-bottom:10px; justify-content:flex-start;"></div>
+        <div id="lex-status" class="muted small" style="margin-bottom:10px;">Standby — ask or type a question, then start.</div>
+
+        <div class="row">
+          <button id="lex-start-btn" type="button" class="btn-primary" style="flex:1;">Start Living Lexicon</button>
+          <button id="lex-pulse-btn" type="button" class="btn-secondary" hidden>Manual Cycle</button>
+          <button id="lex-stop-btn" type="button" class="btn-primary" hidden>Stop</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="lex-req-channels">Coincidence Rule (of 4 channels)</label>
+            <select id="lex-req-channels">
+              <option value="2">2 of 4 channels</option>
+              <option value="3" selected>3 of 4 channels (default)</option>
+              <option value="4">4 of 4 channels</option>
+            </select>
+          </div>
+          <div>
+            <label for="lex-window-ms">Coincidence Window (ms)</label>
+            <input id="lex-window-ms" type="number" min="15" max="500" step="5" value="50" />
+          </div>
+        </div>
+
+        <label class="row" style="margin-top:10px; justify-content:flex-start;">
+          <input id="lex-audio-toggle" type="checkbox" />
+          <span>Optional quiet reveal tone</span>
+        </label>
+
+        <div class="notice">
+          <strong>Honest framing:</strong> Generative oracle driven by multi-channel physical disturbances (front-camera motion &amp; luminance, accelerometer, compass drift) mapped via cosine similarity onto 2,197 curated words.
+          Camera frames stay on-device and are never stored. Camera motion/luminance and accel/compass channels are partially correlated, and words surfaced without a coincidence are marked <em>Cycle Fallback</em>.
+          Safari speech recognition may use Apple's servers and may be unavailable in home-screen standalone PWAs.
+          Also available as a single-file bundle: <a href="./living-lexicon-standalone.html" style="color:#d8d4c8;">living-lexicon-standalone.html</a>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;">
+          <strong>Personal Lexicon &amp; Constellation</strong>
+          <div class="row">
+            <button id="lex-zoom-out" type="button" class="btn-ghost small-btn">−</button>
+            <button id="lex-zoom-in" type="button" class="btn-ghost small-btn">+</button>
+            <button id="lex-zoom-reset" type="button" class="btn-ghost small-btn">Reset view</button>
+          </div>
+        </div>
+        <canvas id="lex-constellation" class="full-canvas constellation-canvas" width="520" height="200"></canvas>
+        <div class="row" style="margin-top:8px;">
+          <span class="muted small">Pinch or scroll to zoom, drag to pan. Violet border = Frequented word (repeated strong returns).</span>
+          <button id="lex-reset-personal" type="button" class="btn-ghost small-btn">Reset Personalization</button>
+        </div>
+        <ul id="lex-personal-list" class="personal-list"></ul>
+      </div>
+    </section>
+
+    <!-- SHARED SESSION LOG -->
+    <section data-panel="log" hidden>
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label for="log-filter-target">Filter by Target</label>
+            <select id="log-filter-target"><option value="">All targets</option></select>
+          </div>
+          <div>
+            <label for="log-filter-tool">Filter by Tool</label>
+            <select id="log-filter-tool">
+              <option value="all">All tools</option>
+              <option value="mirror-gate">Mirror-Gate</option>
+              <option value="signal-carrier">Signal Carrier</option>
+              <option value="living-lexicon">Living Lexicon</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="log-filter-query">Search notes &amp; events</label>
+          <input id="log-filter-query" type="text" placeholder="Search words, anomalies, lunar phase…" />
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label for="log-hmac-passphrase">Optional Passphrase (PBKDF2-HMAC-SHA256)</label>
+          <input id="log-hmac-passphrase" type="password" placeholder="Leave blank for SHA-256 hash chain only" />
+        </div>
+
+        <div class="row">
+          <button id="log-export-btn" type="button" class="btn-primary small-btn">Export Signed JSON</button>
+          <button id="log-verify-btn" type="button" class="btn-secondary small-btn">Verify Chain</button>
+          <label class="file-btn small-btn" style="margin:0;">
+            Import JSON
+            <input id="log-import-input" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+        <div id="log-verify-status" class="muted small" style="margin-top:8px;"></div>
+        <div id="log-count" class="muted small" style="margin-top:4px;"></div>
+
+        <div class="notice">
+          <strong>Tamper-evidence note:</strong> Exported logs include a SHA-256 hash chain (and optional passphrase HMAC). This detects post-export edits but cannot prevent edits, and any passphrase stored on the same device provides weak security.
+        </div>
+      </div>
+
+      <div id="log-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" role="tablist" aria-label="Tools">
+    <button type="button" role="tab" data-tab="mirror" class="active" aria-selected="true">Mirror-Gate</button>
+    <button type="button" role="tab" data-tab="signal" aria-selected="false">Signal</button>
+    <button type="button" role="tab" data-tab="lexicon" aria-selected="false">Lexicon</button>
+    <button type="button" role="tab" data-tab="log" aria-selected="false">Log</button>
+  </nav>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
